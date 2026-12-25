@@ -1,23 +1,53 @@
 {
-  "name": "wedding-moments",
+  "name": "lagnotsava",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "check": "npm run lint && npm run typecheck && npm run build"
   },
   "dependencies": {
+    "@fontsource/amiri": "^6.0.0",
+    "@fontsource/arima": "^6.0.0",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/eb-garamond": "^5.3.1",
+    "@fontsource/galada": "^6.0.0",
+    "@fontsource/great-vibes": "^5.3.1",
+    "@fontsource/italiana": "^5.3.1",
+    "@fontsource/marcellus": "^5.3.1",
+    "@fontsource/mukta": "^5.3.1",
+    "@fontsource/philosopher": "^5.3.1",
+    "@fontsource/reem-kufi": "^5.3.1",
+    "@fontsource/rozha-one": "^5.3.1",
+    "@fontsource/yatra-one": "^5.3.1",
+    "@hookform/resolvers": "^7.0.29",
+    "@supabase/supabase-js": "^2.121.0",
+    "framer-motion": "^15.0.3",
+    "lucide-react": "^1.96.0",
     "next": "16.5.3",
+    "qrcode": "^1.5.4",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.94.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }

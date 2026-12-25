@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lagnotsava
 
-## Getting Started
+*Every wedding is a festival.* The name, its Devanagari spelling and the tagline live in `lib/brand.ts`; the logo is in `components/Brand.tsx` and `app/icon.svg`.
 
-First, run the development server:
+A digital wedding invitation maker. A couple fills in an eight-step form and gets a wedding website, four card sizes, a video, a QR code, personal links for each guest and a list of replies.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion, Supabase (Postgres and Storage). One app, set up for Vercel. No Docker, queues or paid APIs.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 1. Try it on your computer
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You need Node.js 20.9 or newer.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+    npm install
+    npm run dev
 
-## Learn More
+Open http://localhost:3000. Without Supabase settings, everything is saved in a local `.data` folder, so the full app works straight away. This mode is for development only.
 
-To learn more about Next.js, take a look at the following resources:
+## 2. Connect Supabase
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Create a project at supabase.com.
+2. Open the SQL Editor. Run all of `supabase/migrations/0001_init.sql`, then all of `0002_music_and_blessings.sql`. Together they create both tables, their security rules, and the bucket for photos and songs. If you set up the first version earlier, run only `0002`.
+3. Copy `.env.example` to `.env.local` and fill in the project URL and the secret key (`sb_secret_...`) from Settings > API Keys. The older `service_role` key also works as `SUPABASE_SERVICE_ROLE_KEY`, but Supabase is retiring it.
+4. Restart `npm run dev`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The secret key can read and write everything. Keep it on the server: never commit it, and never give its name a `NEXT_PUBLIC_` prefix.
 
-## Deploy on Vercel
+## 3. Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push this folder to a private GitHub repository.
+2. In Vercel, import the repository. Leave the build settings as detected.
+3. Before deploying, add `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `NEXT_PUBLIC_CONTACT_EMAIL`. A production build stops with a clear message if a Supabase value is missing.
+4. Deploy, then share only the production domain. Preview addresses ask visitors to log in to Vercel.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`vercel.json` runs the server code in Mumbai (`bom1`). Create the Supabase project in Mumbai too, or change the region here to match. The free Hobby plan allows one region.
+
+`NEXT_PUBLIC_` variables are fixed at build time: redeploy after changing one.
+
+Vercel's free Hobby plan is for personal, non-commercial use; anything earning money needs Pro. Supabase pauses free projects after a week without activity.
+
+## 4. Song search (optional)
+
+Create an API key for "YouTube Data API v3" in Google Cloud Console and set it as `YOUTUBE_API_KEY`. The free allowance is 100 searches a day. Without a key, or once the day's searches run out, the app sends couples to YouTube to copy a link instead.
+
+## Before you release
+
+`npm run check` runs the linter, the type checker and a production build. Set `NEXT_PUBLIC_CONTACT_EMAIL` and read through `app/privacy/page.tsx`: it describes what this code does today, so keep it true if you add analytics or other services.
+
+## How it works
+
+| Part | Where |
+| --- | --- |
+| Data shape and validation | `lib/schema.ts` |
+| Templates: colours, fonts, text | `lib/templates.ts` |
+| Template layouts | `components/invitation/`, `app/invitation.css` |
+| Ornaments, drawn in code | `lib/art/shapes.ts` |
+| Cards and video | `lib/render/` |
+| Opening scenes and drifting effects | `components/invitation/Opening.tsx`, `lib/effects.ts` |
+| Original tunes | `lib/music.ts` |
+| Song suggestions, including Reels hits | `lib/songs.ts` |
+| Hindi and Marathi wording | `lib/i18n.ts` |
+| Form | `components/wizard/` |
+| Sharing page and replies | `components/share/Manage.tsx` |
+| Database access | `lib/store/` |
+| API | `app/api/` |
+
+**No accounts.** Each invitation has a secret edit key. Only its hash is stored, so a lost key cannot be recovered. The key sits after the `#` in the private link, which browsers do not send to servers.
+
+**Drafts and published copies are separate.** Edits save automatically but guests see them only after "Publish changes". The public address never changes.
+
+**Photos** are shrunk in the browser to 1600 px JPEGs with a 640 px copy for galleries, which also removes location data. They go straight to Supabase Storage through one-time URLs.
+
+**Video** is recorded in the visitor's browser from a canvas, so there is no rendering bill. It takes as long to make as it lasts. Browsers that can encode H.264 with AAC make an MP4 that WhatsApp and Instagram accept; the page warns when a browser cannot. If you later need identical videos from every device, render on a server with FFmpeg or Remotion instead.
+
+**Music** comes in three kinds. The seven original tunes are synthesised in `lib/music.ts`, so there is no recording to license. Film songs play only through YouTube's visible player, which holds the licence; do not hide the player or extract its audio, because both break YouTube's terms. Couples can also upload a recording they have the right to use.
+
+**Reels hits** are a hand-kept list in `lib/songs.ts`. Update the songs and the `UPDATED` date every month or two.
+
+**Guest messages** stay private until the couple ticks them on the sharing page.
+
+**Privacy.** Invitation pages ask search engines not to index them, because they carry addresses and phone numbers. To change that, edit `robots` in `app/invite/[slug]/page.tsx`.
+
+**Limits** (per connection, per hour): 20 new invitations, 40 replies per invitation. Change them in the matching files in `app/api/`.
+
+## Add a template
+
+1. Add its id to `TEMPLATE_IDS` in `lib/schema.ts`.
+2. Describe it in `lib/templates.ts` and give it a sample couple in `lib/sample.ts`.
+3. Add its scenery to `Backdrop` in `components/invitation/Hero.tsx` and styles under `.inv[data-t="your-id"]` in `app/invitation.css`.
+4. Add its card background in `drawBackdrop` in `lib/render/canvas.ts`, and its joining word in `joiner`.
+
+TypeScript reports the places you miss. Run `npm run typecheck`.
+
+## Remove old drafts
+
+Run this in the Supabase SQL Editor now and then:
+
+    delete from public.invitations where published is null and updated_at < now() - interval '60 days';
+
+Photos from those drafts stay in the bucket, in folders named after the invitation id, until you delete them there.
