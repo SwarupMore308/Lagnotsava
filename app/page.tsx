@@ -6,8 +6,8 @@ import "./landing.css";
 
 const STEPS = [
   ["Tell us about the wedding", "Names, families, events and venues, one short page at a time. Your progress saves as you type."],
-  ["Add your photos", "Choose them straight from your phone. We resize them so the page opens quickly for everyone."],
-  ["Pick a design", "See all ten with your own names on them. Then choose the music, the opening scene and what drifts through the air."],
+  ["Add your photos", "Choose them straight from your phone. Crop each one to fit, and we resize them so the page opens quickly."],
+  ["Pick a design", "See all 64 with your own names on them. Then choose the music, the opening scene and what drifts through the air."],
   ["Share one link", "Send it on WhatsApp, print the QR code, or post the card and video."],
 ];
 const FEATURES = [
@@ -18,6 +18,7 @@ const FEATURES = [
   ["An opening worth tapping", "Palace doors, a sealed envelope, velvet curtains, a royal scroll or a lamp that lights the page."],
   ["Every guest by name", "Send each family a link that greets them, then share their blessings on the page."],
   ["A video with music", "Your names, photos and events as a short vertical film."],
+  ["It scrolls by itself", "The page glides from section to section after it opens, and stops the moment a guest touches it."],
   ["A live countdown", "It runs to the exact minute, wherever your guests are, then turns into a thank-you."],
   ["Change it any time", "Venue moved? Edit it, publish, and the link you already sent shows the new details."],
 ];
@@ -27,7 +28,7 @@ const FAQ = [
   ["Who can see my invitation?", "Anyone with the link. We ask search engines not to list invitations, but guests can forward the link, so share only details you are comfortable with."],
   ["Can I type names in Hindi or Marathi?", "Yes. Names, messages and venues can be in Devanagari, and headings can switch to either language."],
   ["What if I don't have photos yet?", "Every design looks complete without them. You can add photos later and publish again."],
-  ["Can I use a film song?", "Yes. On your invitation it plays through YouTube, which has the licence, so guests see a small player. Film songs can't be built into the downloaded video, but you can add one to it inside Instagram."],
+  ["Can I use a film song?", "Yes. On your invitation it plays through YouTube, which has the licence, so guests see a small player. If you have the song as a file, and permission to use it, upload it and there is no player. Film songs can't be built into the downloaded video, but you can add one to it inside Instagram."],
   ["Will the video work on WhatsApp?", "Recent versions of Chrome, Edge and Safari can make the kind of MP4 that WhatsApp and Instagram accept. The page tells you if your browser can only make another format."],
   ["Can I delete everything afterwards?", "Yes. Deleting from your private page removes the invitation, the photos and all replies."],
 ];
@@ -72,7 +73,7 @@ export default function Home() {
         </section>
 
         <section id="designs" className="mx-auto max-w-6xl px-5 pb-24">
-          <h2 className="font-display text-4xl text-maroon sm:text-5xl">Ten designs, ten different weddings</h2>
+          <h2 className="font-display text-4xl text-maroon sm:text-5xl">64 designs, 64 different weddings</h2>
           <Designs />
         </section>
 
@@ -90,7 +91,7 @@ export default function Home() {
             <p className="font-display text-7xl text-[#ebc77e] sm:text-8xl">Free</p>
             <div>
               <h2 className="text-2xl font-semibold">Everything is included, for every wedding</h2>
-              <p className="mt-2 max-w-xl text-lg">All ten designs, 40 photos, unlimited replies, cards, video and QR code. No watermark and no card details.</p>
+              <p className="mt-2 max-w-xl text-lg">All 64 designs, 40 photos, unlimited replies, cards, video and QR code. No watermark and no card details.</p>
               <Link href="/create" className="btn mt-6 border-ivory bg-ivory text-maroon hover:bg-blush focus-visible:outline-ivory">Create your invitation</Link>
             </div>
           </div>

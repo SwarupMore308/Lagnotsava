@@ -1,18 +1,20 @@
 "use client";
 
+import { sceneSpace, SceneArt } from "@/components/SceneArt";
 import { Art } from "@/components/Art";
-import { brideShort, calendar, cityLine, dateParts, directionsUrl, firstName, formatDate, formatTime, formatTimeRange, groomShort, hashtag, heroPhotos, invitationMessage, mapEmbedUrl, parentsLine, sortEvents, zonedToUtc } from "@/lib/format";
+import { brideShort, calendar, cityLine, dateParts, directionsUrl, firstName, formatDate, formatTime, formatTimeRange, groomShort, hashtag, heroPhotos, invitationMessage, mapEmbedUrl, parentsLine, sceneInfo, sortEvents, zonedToUtc } from "@/lib/format";
 import { WORDS, type Words } from "@/lib/i18n";
 import type { Family, InvitationData, WeddingEvent, Wish } from "@/lib/schema";
-import { TEMPLATES, templateVars, type Template } from "@/lib/templates";
+import { pictureVars, TEMPLATES, templateVars, type Template } from "@/lib/templates";
 import { motion, MotionConfig, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { CalendarPlus, MapPin, Phone, Radio } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { AutoScroll } from "./AutoScroll";
 import { EffectLayer } from "./Effect";
 import { Gallery } from "./Gallery";
 import { Hero } from "./Hero";
 import { Opening } from "./Opening";
-import { ART, Divider, Heading, Img, MotionStyle, Portrait, Reveal, tinted } from "./parts";
+import { ART, Divider, Flourish, Heading, Img, MotionStyle, Portrait, Reveal, tinted } from "./parts";
 import { Player, type PlayerHandle } from "./Player";
 import { RsvpForm } from "./Rsvp";
 
@@ -40,13 +42,15 @@ export function Invitation({ data: d, slug, guest = "", wishes = [] }: { data: I
   return (
     <MotionConfig reducedMotion="user">
       <MotionStyle value={d.motion}>
-      <div className="inv" data-t={t.id} data-ev={t.events} lang={d.language} style={templateVars(t)}>
+      <div className="inv" data-t={t.id} data-ev={t.events} data-scene={t.scene ? "" : undefined} data-head={t.skin?.head} data-edge={t.skin?.edge} data-tex={t.skin?.tex} lang={d.language} style={templateVars(t)}>
         <noscript><style>{`[data-reveal],.hero *{opacity:1!important;transform:none!important;filter:none!important}.opening{display:none!important}`}</style></noscript>
         <Progress />
         <SectionDots sections={sections} />
         <EffectLayer effect={d.effect} />
         {d.music.kind !== "none" && <Player ref={player} music={d.music} label={L.song} />}
         <Opening key={d.opening} d={d} t={t} guest={guest} onOpen={() => { setOpened(d.opening); player.current?.start(); }} />
+
+        <AutoScroll key={d.autoScroll} speed={d.autoScroll} ready={d.opening === "none" || opened === d.opening} labels={{ play: L.scrollOn, pause: L.scrollOff }} />
 
         <main inert={opened !== d.opening && d.opening !== "none"}>
           <Hero d={d} t={t} />
@@ -75,6 +79,7 @@ export function Invitation({ data: d, slug, guest = "", wishes = [] }: { data: I
           <Countdown d={d} t={t} />
           <Location d={d} t={t} />
           <section id="rsvp" className="inv-section alt">
+            <Flourish t={t} side="right" />
             <Heading t={t}>{L.rsvp}</Heading>
             <Reveal className="rsvp-wrap">
               {d.details.rsvpMessage && <p className="rsvp-intro">{d.details.rsvpMessage}</p>}
@@ -138,6 +143,7 @@ function Couple({ d, t }: { d: InvitationData; t: Template }) {
   };
   return (
     <section id="couple" className="inv-section">
+      <Flourish t={t} side="right" />
       <Heading t={t}>{L.couple}</Heading>
       <div className="couple">
         {card(c.groomName || "Groom", c.groomPhoto, d.family.groom, L.sonOf, "left")}
@@ -254,6 +260,7 @@ function Location({ d, t }: { d: InvitationData; t: Template }) {
   const L = WORDS[d.language];
   return (
     <section id="location" className="inv-section">
+      <Flourish t={t} side="left" />
       <Heading t={t}>{L.venue}</Heading>
       <div className="venue">
         <Reveal className="venue-text">
@@ -278,8 +285,10 @@ function Closing({ d, t, names }: { d: InvitationData; t: Template; names: strin
     const text = `${L.invited}: ${names}, ${formatDate(d.details.date, d.language)}\n${window.location.href.split(/[?#]/)[0]}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   };
+  const space = t.scene ? sceneSpace(t.scene, sceneInfo(d), groomShort(d), brideShort(d)).vars : {};
   return (
-    <section id="closing" className="inv-section closing">
+    <section id="closing" className={`inv-section closing ${t.scene ? "scene" : ""}`} data-plate={t.plate} data-align={t.align} style={{ ...space, ...pictureVars(t) }}>
+      {t.scene && <SceneArt id={t.scene} info={sceneInfo(d)} late />}
       {t.id === "royal" && <div className="closing-art"><Art art={tinted("mandala", t.colors.accent)} /></div>}
       {t.id === "floral" && <div className="closing-spray"><Art art={ART.spray} /></div>}
       {t.id === "luxury" && <div className="closing-fan"><Art art={tinted("fan", t.colors.accent)} /></div>}
@@ -289,7 +298,7 @@ function Closing({ d, t, names }: { d: InvitationData; t: Template; names: strin
       {t.id === "coastal" && <div className="closing-sea"><Art art={ART.sea} preserve="xMidYMid slice" /></div>}
       {t.id === "phulkari" && <div className="closing-stitch"><Art art={ART.embroidery} preserve="xMidYMid slice" /></div>}
       {t.id === "traditional" && <div className="closing-diyas"><Art art={ART.diya} /><Art art={ART.diya} /><Art art={ART.diya} /><Art art={ART.diya} /><Art art={ART.diya} /></div>}
-      <Reveal>
+      <Reveal className="closing-in">
         <p className="closing-text">{L.closing}</p>
         <p className="closing-names">{names}</p>
         {hashtag(d) && <p className="closing-tag">{hashtag(d)}</p>}

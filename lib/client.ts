@@ -72,6 +72,47 @@ export function checkFile(f: File): string | null {
 
 const MAX_SIDE = 1600;
 
+export type Area = { x: number; y: number; width: number; height: number };
+async function toBlob(canvas: HTMLCanvasElement, name: string) {
+  const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.93));
+  if (!blob) throw new Error(`${name} could not be prepared.`);
+  return blob;
+}
+/** The photo upright, turned by quarter turns, at a size every phone can hold in memory. */
+export async function openImage(file: Blob & { name?: string }, turns: number) {
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => {
+    throw new Error(`${file.name ?? "This photo"} could not be opened. Try saving it as a JPG.`);
+  });
+  const k = Math.min(1, 2800 / Math.max(bitmap.width, bitmap.height));
+  const [w, h] = [Math.round(bitmap.width * k), Math.round(bitmap.height * k)];
+  const canvas = document.createElement("canvas");
+  [canvas.width, canvas.height] = turns % 2 ? [h, w] : [w, h];
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fff"; // transparent PNGs
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate((turns * Math.PI) / 2);
+  ctx.drawImage(bitmap, -w / 2, -h / 2, w, h);
+  bitmap.close();
+  return { url: URL.createObjectURL(await toBlob(canvas, file.name ?? "photo")), w: canvas.width, h: canvas.height };
+}
+export async function cropImage(url: string, a: Area, name: string) {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(a.width));
+  canvas.height = Math.max(1, Math.round(a.height));
+  canvas.getContext("2d")!.drawImage(img, a.x, a.y, a.width, a.height, 0, 0, canvas.width, canvas.height);
+  return new File([await toBlob(canvas, name)], name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+}
+/** An uploaded photo, fetched back so it can be cropped again. */
+export async function fetchPhoto(url: string) {
+  const res = await fetch(url).catch(() => null);
+  if (!res?.ok) throw new Error("That photo could not be loaded. Check your connection and try again.");
+  return new File([await res.blob()], "photo.jpg", { type: "image/jpeg" });
+}
+
 /** A full-size and a small copy. Re-encoding also strips GPS data. */
 async function prepare(file: File) {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => {

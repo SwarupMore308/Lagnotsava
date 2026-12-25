@@ -13,7 +13,7 @@ export function Player({ music, label, ref }: { music: InvitationData["music"]; 
   const [on, setOn] = useState(false);
   const stop = useRef<(() => void) | null>(null);
   const ctx = useRef<AudioContext | null>(null);
-  const { kind, tune, path, videoId, title } = music;
+  const { kind, tune, path, videoId, title, start: from } = music;
 
   const start = useCallback(() => {
     if (stop.current) return;
@@ -23,13 +23,16 @@ export function Player({ music, label, ref }: { music: InvitationData["music"]; 
       stop.current = playTune(ctx.current, ctx.current.destination, tune);
     } else if (kind === "upload") {
       const a = new Audio(fileUrl({ path }));
-      a.loop = true;
+      // Some browsers can only jump once they know how long the song is.
+      if (from) a.addEventListener("loadedmetadata", () => { if (a.currentTime < from) a.currentTime = from; }, { once: true });
+      // Loop back to the chosen moment rather than to the very beginning.
+      a.addEventListener("ended", () => { a.currentTime = from; a.play().catch(() => {}); });
       a.volume = 0.8;
       a.play().catch(() => { stop.current = null; setOn(false); });
       stop.current = () => a.pause();
     } else stop.current = () => {};
     setOn(true);
-  }, [kind, tune, path]);
+  }, [kind, tune, path, from]);
   const halt = useCallback(() => { stop.current?.(); stop.current = null; setOn(false); }, []);
 
   useImperativeHandle(ref, () => ({ start }), [start]);
@@ -45,7 +48,7 @@ export function Player({ music, label, ref }: { music: InvitationData["music"]; 
     return (
       <aside className="yt" aria-label={label}>
         <div><span>{title || label}</span><button type="button" onClick={halt} aria-label="Close player"><X size={18} aria-hidden="true" /></button></div>
-        <iframe src={`https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0&loop=1&playlist=${videoId}`} title={title || label} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+        <iframe src={`https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0&start=${from}&loop=1&playlist=${videoId}`} title={title || label} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
       </aside>
     );
   }

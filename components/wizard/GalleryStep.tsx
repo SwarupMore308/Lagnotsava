@@ -1,12 +1,13 @@
 "use client";
 
-import { ACCEPT, checkFile, uploadPhoto } from "@/lib/client";
-import { thumbUrl } from "@/lib/format";
+import { ACCEPT, checkFile, fetchPhoto, uploadPhoto } from "@/lib/client";
+import { fileUrl, thumbUrl } from "@/lib/format";
 import { MAX_GALLERY, PHOTO_CATEGORIES, uid } from "@/lib/schema";
-import { ArrowLeft, ArrowRight, Trash2, Upload, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Crop, Trash2, Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import { useWizard, type Form } from "./context";
+import { useCropper } from "./Cropper";
 import { Bar } from "./fields";
 
 type Pending = { key: string; name: string; progress: number; error?: string };
@@ -19,8 +20,10 @@ export function GalleryStep() {
   const [category, setCategory] = useState<Category>("couple");
   const [pending, setPending] = useState<Pending[]>([]);
   const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState("");
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const { ask, cropper } = useCropper();
   const dragged = useRef<number | null>(null);
 
   const room = MAX_GALLERY - fields.length - pending.filter((p) => !p.error).length;
@@ -35,6 +38,17 @@ export function GalleryStep() {
       good = good.slice(0, Math.max(0, room));
     }
     setNotice(problems.join(" "));
+    // Crop one after another, starting from the photo's own shape.
+    let skip = false;
+    const chosen: File[] = [];
+    for (const [i, file] of good.entries()) {
+      if (skip) { chosen.push(file); continue; }
+      const answer = await ask(file, "original", good.length > 1 ? { count: `${i + 1} of ${good.length}` } : {});
+      if (answer === "rest") skip = true;
+      if (answer) chosen.push(answer instanceof File ? answer : file);
+    }
+    good = chosen;
+    if (!good.length) return;
     const jobs = good.map((file) => ({ file, key: uid() }));
     setPending((p) => [...p, ...jobs.map((j) => ({ key: j.key, name: j.file.name, progress: 0 }))]);
     jobs.forEach(() => trackUpload(1));
@@ -71,8 +85,26 @@ export function GalleryStep() {
     await Promise.all([worker(), worker(), worker()]); // three at a time
   };
 
+  /** Crops a photo already in the gallery, keeping its place and its type. */
+  const recrop = async (path: string) => {
+    const old = getValues("gallery").find((p) => p.path === path);
+    if (!old) return;
+    setNotice("");
+    try {
+      const answer = await ask(await fetchPhoto(fileUrl(old)), "original");
+      if (!(answer instanceof File)) return;
+      trackUpload(1);
+      setBusy(path);
+      try {
+        const fresh = await uploadPhoto(await ensureSession(), answer, () => {});
+        setValue("gallery", getValues("gallery").map((p) => (p.path === path ? { ...fresh, category: p.category } : p)), { shouldDirty: true });
+      } finally { trackUpload(-1); setBusy(""); }
+    } catch (e) { setNotice((e as Error).message); }
+  };
+
   return (
     <div className="grid gap-8">
+      {cropper}
       <div className={`rounded border-2 border-dashed p-6 text-center transition-colors ${over ? "border-maroon bg-blush" : "border-blush-deep"}`}
         onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setOver(true); } }}
         onDragLeave={() => setOver(false)}
@@ -85,7 +117,7 @@ export function GalleryStep() {
           </label>
           <button type="button" className="btn btn-main" onClick={() => input.current?.click()} disabled={room <= 0}><Upload size={18} aria-hidden="true" /> Choose photos</button>
         </div>
-        <p className="hint mt-4">Or drop them here. JPG, PNG or WebP, up to 20 MB each and {MAX_GALLERY} in total. We shrink them for fast loading.</p>
+        <p className="hint mt-4">Or drop them here. JPG, PNG or WebP, up to 20 MB each and {MAX_GALLERY} in total. You can crop each one before it uploads.</p>
         <input ref={input} type="file" multiple accept={ACCEPT} hidden aria-label="Gallery photos" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
       </div>
       {notice && <p className="err" role="alert">{notice}</p>}
@@ -122,6 +154,7 @@ export function GalleryStep() {
                   <div className="mt-1 flex justify-between">
                     <button type="button" className="icon-btn" disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`Move photo ${i + 1} earlier`}><ArrowLeft size={18} /></button>
                     <button type="button" className="icon-btn" disabled={i === fields.length - 1} onClick={() => move(i, i + 1)} aria-label={`Move photo ${i + 1} later`}><ArrowRight size={18} /></button>
+                    <button type="button" className="icon-btn" disabled={busy === f.path} onClick={() => recrop(f.path)} aria-label={`Crop photo ${i + 1}`}><Crop size={18} /></button>
                     <button type="button" className="icon-btn" onClick={() => remove(i)} aria-label={`Delete photo ${i + 1}`}><Trash2 size={18} /></button>
                   </div>
                 </div>

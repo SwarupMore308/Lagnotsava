@@ -5,7 +5,7 @@ import { fileUrl } from "@/lib/format";
 import { EFFECTS } from "@/lib/effects";
 import { LANGUAGES } from "@/lib/i18n";
 import { playTune, TUNES, type TuneId } from "@/lib/music";
-import { MOTIONS, OPENINGS, type InvitationData } from "@/lib/schema";
+import { AUTO_SCROLL, MOTIONS, OPENINGS, type InvitationData } from "@/lib/schema";
 import { SONG_GROUPS, UPDATED, youtubeId } from "@/lib/songs";
 import { TEMPLATES } from "@/lib/templates";
 import { ExternalLink, Pause, Play, Search, Upload } from "lucide-react";
@@ -23,7 +23,7 @@ export function StyleStep() {
   const { control, setValue, register } = useFormContext<Form>();
   const data = useWatch({ control }) as Form;
   const { dialog, show } = usePreviewDialog();
-  const set = <K extends "opening" | "effect" | "motion" | "language">(k: K, v: Form[K]) => setValue(k, v as never, { shouldDirty: true });
+  const set = <K extends "opening" | "effect" | "motion" | "language" | "autoScroll">(k: K, v: Form[K]) => setValue(k, v as never, { shouldDirty: true });
   return (
     <div className="grid gap-14">
       <MusicPicker music={data.music} />
@@ -39,6 +39,13 @@ export function StyleStep() {
         <h2 className={h2}>In the air</h2>
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Falling effect">
           {EFFECTS.map((o) => <button key={o.id} type="button" className={optionClass(data.effect === o.id)} aria-pressed={data.effect === o.id} onClick={() => set("effect", o.id)}>{o.label}</button>)}
+        </div>
+      </section>
+      <section>
+        <h2 className={h2}>Auto scroll</h2>
+        <p className="hint mt-1">After a guest opens the invitation, it glides down by itself. It stops the moment they touch the page, and a button starts it again.</p>
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Auto scroll">
+          {AUTO_SCROLL.map((o) => <button key={o.id} type="button" className={optionClass(data.autoScroll === o.id)} aria-pressed={data.autoScroll === o.id} onClick={() => set("autoScroll", o.id)}>{o.label}</button>)}
         </div>
       </section>
       <section>
@@ -66,8 +73,8 @@ export function StyleStep() {
 
 const KINDS = [
   { id: "original", label: "Our own tunes", hint: "Free to use anywhere, including your video" },
-  { id: "youtube", label: "A film or album song", hint: "Plays through YouTube" },
-  { id: "upload", label: "Your own file", hint: "MP3 or M4A" },
+  { id: "youtube", label: "A film or album song", hint: "In a small YouTube window" },
+  { id: "upload", label: "Your own file", hint: "No window. MP3 or M4A" },
   { id: "none", label: "No music", hint: "A quiet invitation" },
 ] as const;
 
@@ -80,12 +87,12 @@ function MusicPicker({ music }: { music: InvitationData["music"] }) {
     <section>
       <h2 className={h2}>Music</h2>
       <div className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4" role="group" aria-label="Kind of music">
-        {KINDS.map((k) => <button key={k.id} type="button" className={optionClass(music.kind === k.id)} aria-pressed={music.kind === k.id} onClick={() => patch({ kind: k.id })}><span className="block font-semibold">{k.label}</span>{k.hint}</button>)}
+        {KINDS.map((k) => <button key={k.id} type="button" className={optionClass(music.kind === k.id)} aria-pressed={music.kind === k.id} onClick={() => patch({ kind: k.id, start: 0 })}><span className="block font-semibold">{k.label}</span>{k.hint}</button>)}
       </div>
       <div className="mt-6">
         {music.kind === "original" && <Tunes value={music.tune} onPick={(tune) => patch({ tune })} />}
-        {music.kind === "youtube" && <Songs music={music} onPick={(s) => patch({ videoId: s.videoId, title: s.title.slice(0, 150), path: "" })} />}
-        {music.kind === "upload" && <OwnFile path={music.path} title={music.title} onDone={(path, title) => patch({ path, title, videoId: "" })} />}
+        {music.kind === "youtube" && <Songs music={music} onOwn={() => patch({ kind: "upload", start: 0 })} onPick={(s) => patch({ videoId: s.videoId, title: s.title.slice(0, 150), path: "", start: 0 })} />}
+        {music.kind === "upload" && <OwnFile path={music.path} title={music.title} start={music.start} onStart={(start) => patch({ start })} onDone={(path, title) => patch({ path, title, videoId: "", start: 0 })} />}
       </div>
     </section>
   );
@@ -118,7 +125,7 @@ function Tunes({ value, onPick }: { value: TuneId; onPick: (t: TuneId) => void }
   );
 }
 
-function Songs({ music, onPick }: { music: InvitationData["music"]; onPick: (s: Song) => void }) {
+function Songs({ music, onOwn, onPick }: { music: InvitationData["music"]; onOwn: () => void; onPick: (s: Song) => void }) {
   const { ensureSession } = useWizard();
   const [q, setQ] = useState("");
   const [asked, setAsked] = useState("");
@@ -156,6 +163,10 @@ function Songs({ music, onPick }: { music: InvitationData["music"]; onPick: (s: 
 
   return (
     <div className="grid gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded bg-blush p-4">
+        <p className="max-w-xl"><strong className="font-semibold">Don&apos;t want the YouTube window?</strong> YouTube doesn&apos;t let other sites play or copy a song without it. If you have the song as a file and permission to use it, add the file instead: it plays with no window, and goes into your video too.</p>
+        <button type="button" className="btn bg-white" onClick={onOwn}><Upload size={18} aria-hidden="true" /> Use a song file</button>
+      </div>
       {music.videoId && (
         <div className="rounded border border-maroon bg-white p-3">
           <p className="mb-2 font-semibold">{music.title || "Your song"}</p>
@@ -211,12 +222,16 @@ function Songs({ music, onPick }: { music: InvitationData["music"]; onPick: (s: 
   );
 }
 
-function OwnFile({ path, title, onDone }: { path: string; title: string; onDone: (path: string, title: string) => void }) {
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+function OwnFile({ path, title, start, onStart, onDone }: { path: string; title: string; start: number; onStart: (s: number) => void; onDone: (path: string, title: string) => void }) {
   const { ensureSession, trackUpload } = useWizard();
   const [rights, setRights] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const audio = useRef<HTMLAudioElement>(null);
+  const [length, setLength] = useState(0);
   const pick = async (file?: File) => {
     if (!file) return;
     setError("");
@@ -230,7 +245,16 @@ function OwnFile({ path, title, onDone }: { path: string; title: string; onDone:
   };
   return (
     <div className="grid gap-4">
-      {path && <div><p className="mb-1 font-semibold">{title || "Your song"}</p><audio controls preload="none" src={fileUrl({ path })} className="w-full max-w-md" /></div>}
+      {path && <div><p className="mb-1 font-semibold">{title || "Your song"}</p><audio ref={audio} controls preload="metadata" src={fileUrl({ path })} onLoadedMetadata={(e) => setLength(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)} className="w-full max-w-md" />
+        {length > 12 && (
+          <div className="mt-3 max-w-md">
+            <label className="block"><span className="font-semibold">Start the song at {clock(start)}</span>
+              <input type="range" min={0} max={Math.floor(length - 10)} value={Math.min(start, Math.floor(length - 10))} onChange={(e) => onStart(+e.target.value)} className="mt-1 h-8 w-full accent-maroon" /></label>
+            <button type="button" className="btn" onClick={() => { const a = audio.current; if (a) { a.currentTime = start; a.play().catch(() => {}); } }}><Play size={18} aria-hidden="true" /> Hear it from there</button>
+            <p className="hint mt-2">Skip a slow intro and open straight on the chorus.</p>
+          </div>
+        )}
+      </div>}
       <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-maroon" checked={rights} onChange={(e) => setRights(e.target.checked)} /><span>I made this recording, or I have permission to use it on a public page. A film song downloaded from the internet doesn&apos;t count.</span></label>
       {progress !== null ? <Bar value={progress} label="Uploading song" /> : <button type="button" className="btn justify-self-start" disabled={!rights} onClick={() => input.current?.click()}><Upload size={18} aria-hidden="true" /> {path ? "Change song" : "Choose song"}</button>}
       <p className="hint">Up to 8 MB. A singer in the family, a live shehnai recording or a licensed track all work well.</p>

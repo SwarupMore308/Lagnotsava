@@ -81,15 +81,6 @@ Create an API key for "YouTube Data API v3" in Google Cloud Console and set it a
 
 **Limits** (per connection, per hour): 20 new invitations, 40 replies per invitation. Change them in the matching files in `app/api/`.
 
-## Add a template
-
-1. Add its id to `TEMPLATE_IDS` in `lib/schema.ts`.
-2. Describe it in `lib/templates.ts` and give it a sample couple in `lib/sample.ts`.
-3. Add its scenery to `Backdrop` in `components/invitation/Hero.tsx` and styles under `.inv[data-t="your-id"]` in `app/invitation.css`.
-4. Add its card background in `drawBackdrop` in `lib/render/canvas.ts`, and its joining word in `joiner`.
-
-TypeScript reports the places you miss. Run `npm run typecheck`.
-
 ## Remove old drafts
 
 Run this in the Supabase SQL Editor now and then:
@@ -97,3 +88,13 @@ Run this in the Supabase SQL Editor now and then:
     delete from public.invitations where published is null and updated_at < now() - interval '60 days';
 
 Photos from those drafts stay in the bucket, in folders named after the invitation id, until you delete them there.
+
+## Designs
+
+There are 64. The 54 scene designs come from three files:
+
+- `lib/art/scenes.ts` draws each full picture. The same code paints the page, the cards and the video, and fits any screen shape.
+- `lib/designs.ts` holds each design's colours, lettering, photo frame, event layout and section style.
+- `lib/art/emblems.ts` has the small drawing repeated over headings.
+
+To add one, give it the same id in all three, plus a sample couple in `lib/sample.ts`. The original ten are in `lib/templates.ts`.

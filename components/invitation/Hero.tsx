@@ -1,10 +1,12 @@
 "use client";
 
+import { outlineOf } from "@/lib/art/frames";
+import { sceneSpace, SceneArt } from "@/components/SceneArt";
 import { Art } from "@/components/Art";
-import { brideShort, cityLine, dateParts, formatDate, groomShort, heroPhotos, initial } from "@/lib/format";
+import { brideShort, cityLine, dateParts, formatDate, groomShort, heroPhotos, initial, sceneInfo } from "@/lib/format";
 import type { InvitationData } from "@/lib/schema";
 import { joiner } from "@/lib/render/canvas";
-import { blessingLine, type Template } from "@/lib/templates";
+import { blessingLine, pictureVars, type Template } from "@/lib/templates";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { useRef } from "react";
@@ -24,9 +26,9 @@ function Name({ children, delay }: { children: string; delay: number }) {
     </span>
   );
 }
-function Soft({ children, delay, className }: { children: React.ReactNode; delay: number; className?: string }) {
+function Soft({ children, delay, className, style }: { children: React.ReactNode; delay: number; className?: string; style?: React.CSSProperties }) {
   return (
-    <motion.div className={className} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, delay }}>
+    <motion.div className={className} style={style} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, delay }}>
       {children}
     </motion.div>
   );
@@ -58,6 +60,27 @@ export function Hero({ d, t }: { d: InvitationData; t: Template }) {
       <Name delay={0.75}>{b}</Name>
     </h1>
   );
+
+  if (t.scene) {
+    const cover = t.frame === "cover" && !!photo;
+    const info = { ...sceneInfo(d), cover };
+    const { vars, row, narrow } = sceneSpace(t.scene, info, g, b, t.fonts.scale);
+    return (
+      <section ref={ref} id="welcome" className="hero scene" data-align={t.align} data-row={row || undefined} data-narrow={narrow || undefined} data-photo={(photo && !cover) || undefined} data-caps={t.caps} data-plate={t.plate} data-cover={cover || undefined} style={{ ...vars, ...pictureVars(t) }}>
+        {cover && <motion.div className="hero-cover" style={{ y: slow }}><Img photo={photo} alt="" eager /></motion.div>}
+        <SceneArt id={t.scene} info={info} />
+        <motion.div className="scene-words" style={{ opacity: fade }}>
+          {photo && !cover && <Soft delay={0.15} className="scene-photo" style={{ aspectRatio: 300 / (outlineOf(t.frame)?.h ?? 400) }}><Portrait t={t} photo={photo} name={`${g} and ${b}`} /></Soft>}
+          <div className="scene-text">
+            {bless}
+            {title}
+            <Soft delay={1.3} className="hero-meta"><p>{date}</p><p>{place}</p></Soft>
+          </div>
+        </motion.div>
+        <a href="#invitation" className="hero-scroll" aria-label="Scroll to the invitation"><ChevronDown aria-hidden="true" /></a>
+      </section>
+    );
+  }
 
   let body: React.ReactNode;
   switch (t.id) {

@@ -14,7 +14,7 @@ const en = {
   guests: "Number of guests, including you", wish: "A blessing or message for the couple (optional)", send: "Send reply", sending: "Sending", call: "Prefer to call?",
   wishes: "Blessings from loved ones", closing: "Your presence will make our celebration even more special. We look forward to celebrating this beautiful beginning with you.",
   share: "Share on WhatsApp", cardLine: "invite you to celebrate the wedding of", together: "Together with their families", song: "Our song", to: "to",
-  seeYou: "See you there", missed: "You'll be missed", noted: "Noted, hope you can make it", replied: (n: string) => `Your reply is with ${n}.`, again: "Send another reply",
+  seeYou: "See you there", missed: "You'll be missed", noted: "Noted, hope you can make it", replied: (n: string) => `Your reply is with ${n}.`, again: "Send another reply", scrollOn: "Scroll by itself", scrollOff: "Stop scrolling",
 };
 export type Words = typeof en;
 
@@ -30,7 +30,7 @@ const hi: Words = {
   guests: "कुल मेहमान, आपको मिलाकर", wish: "वर-वधू के लिए आशीर्वाद या संदेश (वैकल्पिक)", send: "उत्तर भेजें", sending: "भेजा जा रहा है", call: "फ़ोन करना चाहेंगे?",
   wishes: "अपनों के आशीर्वाद", closing: "आपकी उपस्थिति हमारी खुशियों को और बढ़ा देगी। इस शुभ अवसर पर हम आपकी प्रतीक्षा करेंगे।",
   share: "WhatsApp पर भेजें", cardLine: "शुभ विवाह में आपको सादर आमंत्रित करते हैं", together: "दोनों परिवारों की ओर से", song: "हमारा गीत", to: "से",
-  seeYou: "आपसे मिलने की प्रतीक्षा रहेगी", missed: "आपकी कमी महसूस होगी", noted: "धन्यवाद, आपके आने की आशा है", replied: (n) => `आपका उत्तर ${n} तक पहुँच गया है।`, again: "एक और उत्तर भेजें",
+  seeYou: "आपसे मिलने की प्रतीक्षा रहेगी", missed: "आपकी कमी महसूस होगी", noted: "धन्यवाद, आपके आने की आशा है", replied: (n) => `आपका उत्तर ${n} तक पहुँच गया है।`, again: "एक और उत्तर भेजें", scrollOn: "अपने आप स्क्रॉल करें", scrollOff: "स्क्रॉल रोकें",
 };
 const mr: Words = {
   invitation: "निमंत्रण", wedding: "विवाह", relations: { "Grandfather": "आजोबा", "Grandmother": "आजी", "Brother": "भाऊ", "Sister": "बहीण", "Brother-in-law": "भावोजी/मेहुणे", "Sister-in-law": "वहिनी/मेहुणी", "Uncle": "काका/मामा", "Aunt": "काकू/मामी", "Nephew": "पुतण्या/भाचा", "Niece": "पुतणी/भाची", "Other": "स्नेहांकित" } as Record<string, string>,
@@ -44,7 +44,7 @@ const mr: Words = {
   guests: "एकूण पाहुणे, आपल्यासह", wish: "वधू-वरांसाठी आशीर्वाद किंवा संदेश (ऐच्छिक)", send: "उत्तर पाठवा", sending: "पाठवत आहे", call: "फोन करायचा आहे?",
   wishes: "आप्तेष्टांचे आशीर्वाद", closing: "आपल्या उपस्थितीने आमचा आनंद द्विगुणित होईल. या मंगल प्रसंगी आम्ही आपली वाट पाहत आहोत.",
   share: "WhatsApp वर पाठवा", cardLine: "शुभविवाहाचे सप्रेम निमंत्रण देत आहेत", together: "दोन्ही कुटुंबांच्या वतीने", song: "आमचे गाणे", to: "ते",
-  seeYou: "भेटूया लवकरच", missed: "आपली उणीव भासेल", noted: "धन्यवाद, आपण याल अशी आशा आहे", replied: (n) => `आपले उत्तर ${n} यांच्यापर्यंत पोहोचले आहे.`, again: "आणखी एक उत्तर पाठवा",
+  seeYou: "भेटूया लवकरच", missed: "आपली उणीव भासेल", noted: "धन्यवाद, आपण याल अशी आशा आहे", replied: (n) => `आपले उत्तर ${n} यांच्यापर्यंत पोहोचले आहे.`, again: "आणखी एक उत्तर पाठवा", scrollOn: "आपोआप स्क्रोल करा", scrollOff: "स्क्रोल थांबवा",
 };
 export const WORDS: Record<Lang, Words> = { en, hi, mr };
 

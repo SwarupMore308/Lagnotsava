@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./invitation.css" layer(components);
+@import "./scenes.css" layer(components);
 
 @theme {
   --color-maroon: #6b1230;

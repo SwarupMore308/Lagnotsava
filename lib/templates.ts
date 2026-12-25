@@ -1,6 +1,15 @@
+import type { SceneId } from "./art/scenes";
+import { buildDesigns } from "./designs";
 import type { EffectId } from "./effects";
+import type { OutlineId } from "./art/frames";
 import type { TuneId } from "./music";
 import type { InvitationData, OpeningId, TemplateId } from "./schema";
+
+export const TAGS = [
+  { id: "modern", label: "Modern" }, { id: "royal", label: "Royal" }, { id: "floral", label: "Floral" }, { id: "craft", label: "Indian crafts" },
+  { id: "destination", label: "Destination" }, { id: "minimal", label: "Minimal" }, { id: "playful", label: "Playful" },
+] as const;
+export type Tag = (typeof TAGS)[number]["id"];
 
 export type Template = {
   id: TemplateId;
@@ -16,8 +25,25 @@ export type Template = {
   /** Traditional line shown above the names unless the couple writes their own. */
   blessing: string;
   /** Which event layout and photo frame this design uses. */
-  events: "frame" | "ticket" | "table" | "path" | "timeline";
-  frame: "arch" | "rect" | "oval" | "garland" | "deco" | "gopuram" | "stitched" | "ogee" | "moon" | "window";
+  events: "frame" | "ticket" | "table" | "path" | "timeline" | "bento" | "poster" | "polaroid" | "stub" | "arch";
+  frame: "rect" | "oval" | "garland" | "deco" | "stitched" | "moon" | "window" | "cover" | OutlineId;
+  /** Set on designs that open with a full picture, drawn by lib/art/scenes.ts. */
+  scene?: SceneId;
+  /** Lettering colours on that picture. */
+  on?: { title: string; ink: string; soft: string; accent: string };
+  skin?: {
+    round: string;
+    head: "center" | "left" | "tag" | "rule";
+    edge: "none" | "wave" | "scallop" | "zigzag" | "hills" | "trees" | "palace" | "grass" | "clouds" | "torn" | "blocks" | "stripes" | "airmail" | "tiles";
+    tex: "none" | "dots" | "grid" | "diamond" | "rays" | "chips" | "halftone" | "contour" | "stars" | "ruled" | "weave" | "aurora";
+  };
+  tags: Tag[];
+  align?: "left";
+  caps?: boolean;
+  plate?: "glass";
+  join?: "&" | "and";
+  /** CSS text-shadow for the names. */
+  shadow?: string;
   /** Starting choices when a couple picks this design. */
   starts: { opening: OpeningId; effect: EffectId; tune: TuneId };
   fonts: { display: string; body: string; /** Multiplier so all display faces look the same size. */ scale: number; };
@@ -27,9 +53,10 @@ export type Template = {
 const BODY_SANS = `"Mukta", "Amiri", system-ui, sans-serif`;
 const BODY_SERIF = `"EB Garamond", "Amiri", "Mukta", Georgia, serif`;
 
-export const TEMPLATES: Record<TemplateId, Template> = {
+const CLASSICS: Record<Exclude<TemplateId, SceneId>, Template> = {
   royal: {
     id: "royal",
+    tags: ["royal"],
     name: "Royal Indian Wedding",
     palette: "Maroon and gold",
     description: "Palace windows, fine gold linework and a deep maroon ground. Made for grand, formal celebrations.",
@@ -40,6 +67,7 @@ export const TEMPLATES: Record<TemplateId, Template> = {
   },
   minimal: {
     id: "minimal",
+    tags: ["minimal"],
     name: "Minimal Elegant",
     palette: "Ivory and beige",
     description: "Wide margins, light lettering and one large photograph. Nothing on the page that isn't needed.",
@@ -50,6 +78,7 @@ export const TEMPLATES: Record<TemplateId, Template> = {
   },
   floral: {
     id: "floral",
+    tags: ["floral"],
     name: "Floral Romance",
     palette: "Pastel pink",
     description: "Rose sprays, drifting petals and handwritten names. Soft and sunny, lovely for a garden or daytime wedding.",
@@ -60,6 +89,7 @@ export const TEMPLATES: Record<TemplateId, Template> = {
   },
   traditional: {
     id: "traditional",
+    tags: ["craft"],
     name: "Traditional Hindu Wedding",
     palette: "Red and gold",
     description: "Marigold toran over the doorway, lit diyas and a Ganesh blessing at the top, like the printed card at home.",
@@ -70,6 +100,7 @@ export const TEMPLATES: Record<TemplateId, Template> = {
   },
   luxury: {
     id: "luxury",
+    tags: ["modern", "minimal"],
     name: "Modern Luxury",
     palette: "Black and champagne gold",
     description: "Art deco lines and engraved capitals on black. Suited to an evening reception or a black-tie dinner.",
@@ -80,6 +111,7 @@ export const TEMPLATES: Record<TemplateId, Template> = {
   },
   temple: {
     id: "temple",
+    tags: ["craft", "royal"],
     name: "South Indian Temple",
     palette: "Banana leaf green and brass",
     description: "Banana leaves over the doorway, a kolam at the threshold and the warm shine of temple brass.",
@@ -90,6 +122,7 @@ export const TEMPLATES: Record<TemplateId, Template> = {
   },
   phulkari: {
     id: "phulkari",
+    tags: ["craft", "playful"],
     name: "Punjabi Phulkari",
     palette: "Magenta, orange and mustard",
     description: "Bold phulkari embroidery stitched along every edge. Loud, happy and ready for the dhol.",
@@ -100,6 +133,7 @@ export const TEMPLATES: Record<TemplateId, Template> = {
   },
   nikah: {
     id: "nikah",
+    tags: ["royal"],
     name: "Emerald Nikah",
     palette: "Emerald, pearl and gold",
     description: "Eight-pointed star lattice, a pointed arch and hanging lanterns, with Bismillah above the names.",
@@ -110,6 +144,7 @@ export const TEMPLATES: Record<TemplateId, Template> = {
   },
   midnight: {
     id: "midnight",
+    tags: ["destination"],
     name: "Midnight Lanterns",
     palette: "Deep navy and lantern gold",
     description: "A crescent moon, a sky of stars and paper lanterns rising. Best for evening pheras and open-air sangeets.",
@@ -120,6 +155,7 @@ export const TEMPLATES: Record<TemplateId, Template> = {
   },
   coastal: {
     id: "coastal",
+    tags: ["destination"],
     name: "Coastal Sunset",
     palette: "Coral, sand and sea",
     description: "A low sun, palms and slow waves. For beach weddings in Goa, Kerala and Alibaug, or a seaside church.",
@@ -130,6 +166,8 @@ export const TEMPLATES: Record<TemplateId, Template> = {
   },
 };
 
+/** Scene designs first, then the ten the app began with. */
+export const TEMPLATES: Record<TemplateId, Template> = { ...buildDesigns(), ...CLASSICS };
 export const TEMPLATE_LIST = Object.values(TEMPLATES);
 
 export function templateVars(t: Template): React.CSSProperties {
@@ -137,6 +175,7 @@ export function templateVars(t: Template): React.CSSProperties {
   return {
     "--bg": c.bg, "--alt": c.alt, "--ink": c.ink, "--soft": c.soft, "--accent": c.accent, "--on-accent": c.onAccent,
     "--line": c.line, "--panel": c.panel, "--title": c.title,
+    ...(t.skin ? { "--round": t.skin.round } : {}),
     "--display": t.fonts.display, "--body": t.fonts.body, "--ds": t.fonts.scale,
   } as React.CSSProperties;
 }
@@ -144,4 +183,11 @@ export function templateVars(t: Template): React.CSSProperties {
 /** The line above the names, or nothing if the couple turned it off. */
 export function blessingLine(d: InvitationData) {
   return d.showBlessing ? d.blessing || TEMPLATES[d.template].blessing : "";
+}
+
+const luma = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).reduce((a, v, i) => a + v * [0.299, 0.587, 0.114][i], 0);
+/** Colours for words that sit on the picture. */
+export function pictureVars(t: Template): React.CSSProperties {
+  if (!t.on) return {};
+  return { "--title": t.on.title, "--ink": t.on.ink, "--soft": t.on.soft, "--accent": t.on.accent, "--on-accent": luma(t.on.accent) > 0.55 ? "#1D1016" : "#FFFFFF", ...(t.shadow ? { "--shadow": t.shadow } : {}) } as React.CSSProperties;
 }

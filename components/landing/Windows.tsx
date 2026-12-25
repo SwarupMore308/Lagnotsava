@@ -6,13 +6,14 @@ import { archPath, toran } from "@/lib/art/shapes";
 import { brideShort, groomShort } from "@/lib/format";
 import { sampleInvitation } from "@/lib/sample";
 import type { Family } from "@/lib/schema";
-import { TEMPLATE_LIST } from "@/lib/templates";
+import { TagFilter } from "@/components/TagFilter";
+import { TEMPLATE_LIST, TEMPLATES, type Tag } from "@/lib/templates";
 import { useMounted } from "@/lib/useMounted";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-const ORDER = ["floral", "temple", "royal", "midnight", "traditional"] as const;
+const ORDER = ["marigoldpop", "peacock", "fireworks", "papercut", "pichwai"] as const;
 // The arch cuts the top corners, so the long line of parents' names is left out.
 const NO_NAMES: Family = { father: "", mother: "", members: [], photo: null };
 const garland = toran(10);
@@ -50,35 +51,45 @@ export function Haveli() {
 
 export function Designs() {
   const mounted = useMounted();
-  const samples = useMemo(() => (mounted ? TEMPLATE_LIST.map((t) => sampleInvitation(t.id)) : []), [mounted]);
+  const [tag, setTag] = useState<Tag | "all">("all");
+  const [all, setAll] = useState(false);
+  const samples = useMemo(() => (mounted ? new Map(TEMPLATE_LIST.map((t) => [t.id, sampleInvitation(t.id)])) : null), [mounted]);
+  const list = TEMPLATE_LIST.filter((t) => tag === "all" || t.tags.includes(tag));
+  const shown = all || tag !== "all" ? list : list.slice(0, 15);
   return (
-    <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:grid-cols-5">
-      {TEMPLATE_LIST.map((t, i) => (
-        <li key={t.id}>
-          <Link href={`/demo/${t.id}`} className="group block">
-            <span className="block aspect-[9/16]" style={{ background: t.colors.bg }}>{samples[i] && <CardThumb data={samples[i]} withPhoto={false} label={`${t.name} card`} className="w-full" />}</span>
-            <h3 className="mt-3 font-display text-xl leading-tight text-maroon group-hover:underline">{t.name}</h3>
-          </Link>
-          <p className="mt-1">{t.description}</p>
-        </li>
-      ))}
-    </ul>
+    <div className="mt-8">
+      <TagFilter value={tag} onChange={setTag} />
+      <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:grid-cols-5">
+        {shown.map((t) => (
+          <li key={t.id}>
+            <Link href={`/demo/${t.id}`} className="group block">
+              <span className="block aspect-[9/16] overflow-hidden" style={{ background: t.colors.bg }}>{samples && <CardThumb data={samples.get(t.id)!} withPhoto={false} w={360} h={640} label={`${t.name} card`} className="w-full transition-transform duration-500 group-hover:scale-[1.03]" />}</span>
+              <h3 className="mt-3 font-display text-xl leading-tight text-maroon group-hover:underline">{t.name}</h3>
+            </Link>
+            <p className="mt-1">{t.description}</p>
+          </li>
+        ))}
+      </ul>
+      {shown.length < list.length && <button type="button" className="btn btn-main mx-auto mt-12 flex" onClick={() => setAll(true)}>Show all {list.length} designs</button>}
+    </div>
   );
 }
 
 export function SamplePhone() {
-  const [id, setId] = useState(TEMPLATE_LIST[0].id);
+  const [id, setId] = useState(TEMPLATE_LIST[1].id);
+  const step = (by: number) => setId((v) => TEMPLATE_LIST[(TEMPLATE_LIST.findIndex((t) => t.id === v) + by + TEMPLATE_LIST.length) % TEMPLATE_LIST.length].id);
   return (
     <div className="grid items-center gap-10 md:grid-cols-[1fr_auto] md:gap-20">
       <div>
         <h2 className="font-display text-4xl text-maroon sm:text-5xl">Scroll through a real one</h2>
         <p className="mt-4 max-w-md">These are complete invitations with made-up couples. Pick one, tap to open it inside the phone, and scroll just as your guests will.</p>
-        <div className="mt-7 grid items-start gap-1 sm:grid-cols-2" role="group" aria-label="Choose a sample">
-          {TEMPLATE_LIST.map((t) => (
-            <button key={t.id} type="button" aria-pressed={id === t.id} onClick={() => setId(t.id)} className={`flex min-h-11 items-center gap-3 rounded px-3 text-lg ${id === t.id ? "bg-maroon text-ivory" : "hover:bg-blush-deep"}`}>
-              <i className="h-4 w-4 rounded-full ring-1 ring-black/20" style={{ background: t.colors.accent }} aria-hidden="true" />{t.name}
-            </button>
-          ))}
+        <label className="field mt-7 max-w-sm"><span>Choose a sample</span>
+          <select className="input" value={id} onChange={(e) => setId(e.target.value as typeof id)}>{TEMPLATE_LIST.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
+        </label>
+        <p className="mt-4 max-w-md">{TEMPLATES[id].description}</p>
+        <div className="mt-4 flex gap-2">
+          <button type="button" className="btn" onClick={() => step(-1)}>Previous</button>
+          <button type="button" className="btn" onClick={() => step(1)}>Next</button>
         </div>
         <Link href={`/demo/${id}`} className="btn mt-6">Open full screen</Link>
       </div>

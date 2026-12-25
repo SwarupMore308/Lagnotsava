@@ -78,6 +78,13 @@ export function invitationMessage(d: InvitationData) {
   return d.details.message || WORDS[d.language].message(groomShort(d), brideShort(d));
 }
 
+const HEADLINE: Record<Lang, string> = { en: "The Wedding Chronicle", hi: "विवाह समाचार", mr: "लग्न समाचार" };
+/** The details a scene may letter into its picture. */
+export function sceneInfo(d: InvitationData) {
+  const p = dateParts(d.details.date, d.language);
+  return { g: groomShort(d), b: brideShort(d), day: p ? String(p.day) : "", month: p?.month ?? "", year: p ? String(p.year) : "", city: d.details.city, headline: HEADLINE[d.language] };
+}
+
 /** Public address of an uploaded photo or song. */
 export function fileUrl(p: { path: string }) {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "");

@@ -1,12 +1,13 @@
 "use client";
 
-import { ACCEPT, checkFile, uploadPhoto } from "@/lib/client";
-import { thumbUrl } from "@/lib/format";
+import { ACCEPT, checkFile, fetchPhoto, uploadPhoto } from "@/lib/client";
+import { fileUrl, thumbUrl } from "@/lib/format";
 import type { Photo } from "@/lib/schema";
-import { ImagePlus, Trash2 } from "lucide-react";
+import { Crop, ImagePlus, Trash2 } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { get, useController, useFormContext, type FieldPath } from "react-hook-form";
 import { useWizard, type Form } from "./context";
+import { useCropper } from "./Cropper";
 
 type Props = { name: FieldPath<Form>; label: string; optional?: boolean; hint?: string; className?: string };
 
@@ -51,12 +52,17 @@ export function PhotoField({ name, label }: { name: PhotoPath; label: string }) 
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
   const photo = field.value as Photo | null;
+  const { ask, cropper } = useCropper();
+  const person = name.startsWith("couple.");
 
   const pick = async (file?: File) => {
     if (!file) return;
     const bad = checkFile(file);
     setError(bad ?? "");
     if (bad) return;
+    const answer = await ask(file, person ? "portrait" : "landscape", person ? { note: "Portrait fits most photo frames. Keep the face near the middle, a little above centre." } : {});
+    if (!answer) return;
+    if (answer instanceof File) file = answer;
     trackUpload(1);
     setProgress(0);
     try {
@@ -67,6 +73,12 @@ export function PhotoField({ name, label }: { name: PhotoPath; label: string }) 
       setProgress(null);
       trackUpload(-1);
     }
+  };
+
+  const recrop = async () => {
+    if (!photo) return;
+    setError("");
+    try { await pick(await fetchPhoto(fileUrl(photo))); } catch (e) { setError((e as Error).message); }
   };
 
   return (
@@ -85,12 +97,14 @@ export function PhotoField({ name, label }: { name: PhotoPath; label: string }) 
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" className="btn" onClick={() => input.current?.click()}>{photo ? "Change photo" : "Choose photo"}<span className="sr-only">: {label}</span></button>
+              {photo && <button type="button" className="icon-btn" onClick={recrop} aria-label={`Crop ${label}`}><Crop size={18} /></button>}
               {photo && <button type="button" className="icon-btn" onClick={() => field.onChange(null)} aria-label={`Remove ${label}`}><Trash2 size={18} /></button>}
             </div>
           )}
           {error && <p className="err" role="alert">{error}</p>}
         </div>
       </div>
+      {cropper}
       <input ref={input} type="file" accept={ACCEPT} hidden aria-label={label} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
     </div>
   );

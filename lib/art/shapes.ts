@@ -9,19 +9,26 @@ export type Shape = {
   stroke?: string;
   width?: number;
   opacity?: number;
+  round?: boolean;
+  dash?: number[];
+  /** Gradient used instead of `fill`. Only full scenes draw these. */
+  g?: Grad;
+  /** Lettering that belongs to the picture itself. `d` is empty. */
+  text?: { s: string; x: number; y: number; size: number; font: string; anchor?: "middle" | "start" | "end"; space?: number };
 };
+export type Grad = { to?: [number, number, number, number]; at?: [number, number, number]; stops: [number, string][] };
 export type Art = { w: number; h: number; shapes: Shape[] };
 
-const n = (v: number) => Math.round(v * 100) / 100;
-const pt = (x: number, y: number) => `${n(x)} ${n(y)}`;
-const polar = (cx: number, cy: number, r: number, a: number) => [cx + r * Math.cos(a), cy + r * Math.sin(a)] as const;
+export const n = (v: number) => Math.round(v * 100) / 100;
+export const pt = (x: number, y: number) => `${n(x)} ${n(y)}`;
+export const polar = (cx: number, cy: number, r: number, a: number) => [cx + r * Math.cos(a), cy + r * Math.sin(a)] as const;
 
 export function circle(cx: number, cy: number, r: number) {
   return `M${pt(cx - r, cy)}a${n(r)} ${n(r)} 0 1 0 ${n(2 * r)} 0a${n(r)} ${n(r)} 0 1 0 ${n(-2 * r)} 0Z`;
 }
 
 /** A pointed petal growing from (cx,cy) in direction a. */
-function petal(cx: number, cy: number, a: number, r0: number, r1: number, half: number) {
+export function petal(cx: number, cy: number, a: number, r0: number, r1: number, half: number) {
   const s = polar(cx, cy, r0, a);
   const t = polar(cx, cy, r1, a);
   const m = r0 + (r1 - r0) * 0.45;

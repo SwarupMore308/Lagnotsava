@@ -8,14 +8,18 @@ function upcoming(daysAhead: number) {
   return iso;
 }
 
-const EVENTS: Partial<Record<TemplateId, string[]>> = {
+const EVENTS: Partial<Record<string, string[]>> = {
   temple: ["Nischayathartham", "Reception", "Muhurtham", "Sadya lunch"],
   phulkari: ["Mehndi and Maiyan", "Jaggo night", "Anand Karaj", "Reception"],
   nikah: ["Manjha", "Mehndi night", "Nikah", "Walima"],
   coastal: ["Roce", "Sundowner", "Church ceremony", "Beach reception"],
+  g: ["Mehndi and music", "Rehearsal dinner", "Church ceremony", "Reception"],
+  b: ["Manjha", "Mehndi night", "Nikah", "Walima"],
 };
 
-const COUPLES: Record<TemplateId, { g: string; b: string; gf: string; gm: string; bf: string; bm: string; venue: string; address: string; city: string; state: string; intro: string; tag: string; gs: string; bs: string }> = {
+type Classic = "royal" | "minimal" | "floral" | "traditional" | "luxury" | "temple" | "phulkari" | "nikah" | "midnight" | "coastal";
+type Who = Classic | "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l";
+const COUPLES: Record<Who, { g: string; b: string; gf: string; gm: string; bf: string; bm: string; venue: string; address: string; city: string; state: string; intro: string; tag: string; gs: string; bs: string }> = {
   royal: { g: "Rahul Rathore", b: "Priya Shekhawat", gf: "Vikram Rathore", gm: "Sunita Rathore", bf: "Mahendra Shekhawat", bm: "Kavita Shekhawat", venue: "The Lake Courtyard", address: "Old City Road, near the clock tower", city: "Udaipur", state: "Rajasthan", intro: "They met over a missed train and a shared cup of chai. Seven years on, they still argue about whose fault it was.", tag: "RahulWedsPriya", gs: "Aditya Rathore", bs: "Meera Shekhawat" },
   minimal: { g: "Arjun Menon", b: "Tara Nair", gf: "Suresh Menon", gm: "Latha Menon", bf: "Rajan Nair", bm: "Deepa Nair", venue: "The Glasshouse", address: "12 Lakeside Avenue", city: "Kochi", state: "Kerala", intro: "Two architects, one very long shared desk, and finally a home they both agree on.", tag: "ArjunAndTara", gs: "Nikhil Menon", bs: "Anjali Nair" },
   floral: { g: "Kabir Mehta", b: "Anaya Kapoor", gf: "Rohit Mehta", gm: "Neha Mehta", bf: "Sanjay Kapoor", bm: "Ritu Kapoor", venue: "Orchard House Lawns", address: "Hill Road, Koregaon", city: "Pune", state: "Maharashtra", intro: "He brought the wrong flowers to their first date. She has asked for the same ones today.", tag: "KabirKiAnaya", gs: "Ishaan Mehta", bs: "Sara Kapoor" },
@@ -26,15 +30,38 @@ const COUPLES: Record<TemplateId, { g: string; b: string; gf: string; gm: string
   midnight: { g: "Rohan Bose", b: "Ira Sengupta", gf: "Amit Bose", gm: "Madhuri Bose", bf: "Dipak Sengupta", bm: "Rina Sengupta", venue: "The River Terrace", address: "Strand Road", city: "Kolkata", state: "West Bengal", intro: "They stayed up to watch one eclipse and never really stopped talking.", tag: "RohanAndIra", gs: "Neel Bose", bs: "Tista Sengupta" },
   coastal: { g: "Aaron D'Souza", b: "Naomi Fernandes", gf: "Peter D'Souza", gm: "Maria D'Souza", bf: "Joseph Fernandes", bm: "Lorna Fernandes", venue: "Casa do Mar", address: "Beach Road, Benaulim", city: "Goa", state: "", intro: "She was teaching surfing. He was falling off. It worked out.", tag: "AaronAndNaomi", gs: "Kevin D'Souza", bs: "Rachel Fernandes" },
   luxury: { g: "Vihaan Malhotra", b: "Zara Khanna", gf: "Anil Malhotra", gm: "Pooja Malhotra", bf: "Karan Khanna", bm: "Simran Khanna", venue: "The Meridian Ballroom", address: "Marine Drive", city: "Mumbai", state: "Maharashtra", intro: "It began with one dance at a friend's wedding. They have saved you a place on the floor at theirs.", tag: "VihaanAndZara", gs: "Dev Malhotra", bs: "Aisha Khanna" },
+  a: { g: "Dev Solanki", b: "Riya Shah", gf: "Hitesh Solanki", gm: "Jignasa Solanki", bf: "Paresh Shah", bm: "Hetal Shah", venue: "Rann Vilas", address: "Station Road", city: "Bhuj", state: "Gujarat", intro: "Nine nights of garba, one borrowed dandiya, and he never gave it back.", tag: "DevKiRiya", gs: "Yash Solanki", bs: "Krupa Shah" },
+  b: { g: "Imraan Ali", b: "Noor Khan", gf: "Salim Ali", gm: "Zeenat Ali", bf: "Asif Khan", bm: "Shabana Khan", venue: "Chandni Gardens", address: "Civil Lines", city: "Jaipur", state: "Rajasthan", intro: "She corrected his Urdu. He has been grateful ever since.", tag: "ImraanAndNoor", gs: "Faiz Ali", bs: "Hiba Khan" },
+  c: { g: "Siddharth Rao", b: "Maya Iyer", gf: "Mohan Rao", gm: "Vidya Rao", bf: "Ganesh Iyer", bm: "Padma Iyer", venue: "The Print House", address: "Church Street", city: "Bengaluru", state: "Karnataka", intro: "Matched on a playlist before they matched on anything else.", tag: "SidAndMaya", gs: "Varun Rao", bs: "Leela Iyer" },
+  d: { g: "Ayaan Sen", b: "Kiara Dutta", gf: "Partha Sen", gm: "Sharmila Sen", bf: "Subir Dutta", bm: "Moushumi Dutta", venue: "The Old Studio", address: "Park Street", city: "Kolkata", state: "West Bengal", intro: "He designed the poster. She rewrote the headline. It was better.", tag: "AyaanAndKiara", gs: "Rik Sen", bs: "Mou Dutta" },
+  e: { g: "Veer Chauhan", b: "Tanya Negi", gf: "Rajendra Chauhan", gm: "Asha Chauhan", bf: "Mohan Negi", bm: "Kamla Negi", venue: "Pine Ridge Lodge", address: "Upper Mall Road", city: "Manali", state: "Himachal Pradesh", intro: "One wrong turn on a trek, four hours of talking, and no hurry to be found.", tag: "VeerAndTanya", gs: "Kunal Chauhan", bs: "Isha Negi" },
+  f: { g: "Nikhil Joshi", b: "Pooja Deshmukh", gf: "Sunil Joshi", gm: "Smita Joshi", bf: "Vilas Deshmukh", bm: "Anjali Deshmukh", venue: "Rangmahal Lawns", address: "Baner Road", city: "Pune", state: "Maharashtra", intro: "Rival debate captains. They have agreed to disagree for life.", tag: "NikhilWedsPooja", gs: "Aniket Joshi", bs: "Mrunal Deshmukh" },
+  g: { g: "Leo Mathews", b: "Anna Pereira", gf: "George Mathews", gm: "Susan Mathews", bf: "Carl Pereira", bm: "Teresa Pereira", venue: "St Brigid's Hall", address: "Fort Road", city: "Kochi", state: "Kerala", intro: "He sang off-key in the choir until she moved to stand beside him.", tag: "LeoAndAnna", gs: "Alan Mathews", bs: "Rhea Pereira" },
+  h: { g: "Kabeer Bajaj", b: "Myra Sethi", gf: "Raj Bajaj", gm: "Neelam Bajaj", bf: "Ajay Sethi", bm: "Rashmi Sethi", venue: "Studio 21", address: "Golf Course Road", city: "Gurugram", state: "Haryana", intro: "Last two people on the dance floor, three weddings in a row.", tag: "KabeerAndMyra", gs: "Arnav Bajaj", bs: "Tara Sethi" },
+  i: { g: "Aarav Pillai", b: "Diya Varma", gf: "Hari Pillai", gm: "Geetha Pillai", bf: "Ravi Varma", bm: "Latika Varma", venue: "Lotus Lake House", address: "Lake Road", city: "Kumarakom", state: "Kerala", intro: "Neighbours on the same train for two years, until one of them finally said hello.", tag: "AaravAndDiya", gs: "Rohit Pillai", bs: "Nila Varma" },
+  j: { g: "Mihir Trivedi", b: "Naina Vyas", gf: "Ketan Trivedi", gm: "Falguni Trivedi", bf: "Nilesh Vyas", bm: "Alpa Vyas", venue: "Heritage Haveli", address: "Walled City", city: "Ahmedabad", state: "Gujarat", intro: "He cut her kite on Uttarayan. She made him climb up and fetch it.", tag: "MihirAndNaina", gs: "Parth Trivedi", bs: "Kavya Vyas" },
+  k: { g: "Abhay Meena", b: "Gauri Pawar", gf: "Ramesh Meena", gm: "Kanta Meena", bf: "Suresh Pawar", bm: "Lata Pawar", venue: "Sahyadri Courtyard", address: "College Road", city: "Nashik", state: "Maharashtra", intro: "She was painting the village wall. He held the ladder all afternoon.", tag: "AbhayWedsGauri", gs: "Vijay Meena", bs: "Rupali Pawar" },
+  l: { g: "Reyansh Ghosh", b: "Aditi Basu", gf: "Tapan Ghosh", gm: "Sudeshna Ghosh", bf: "Arup Basu", bm: "Chandana Basu", venue: "The Observatory Lawn", address: "Hill Cart Road", city: "Darjeeling", state: "West Bengal", intro: "Two people, one telescope, and a very cloudy night.", tag: "ReyanshAndAditi", gs: "Shubho Ghosh", bs: "Titli Basu" },
+};
+
+/** Which made-up couple shows off each scene design. */
+const LIKE: Record<Exclude<TemplateId, Classic>, Who> = {
+  marigoldpop: "f", palace: "royal", peacock: "b", lotuspond: "i", pichwai: "j", warli: "k", madhubani: "l", blockprint: "b", ajrakh: "a", kanjivaram: "temple",
+  rangoli: "f", flowercanopy: "floral", festoon: "e", fireworks: "h", disco: "h", filmposter: "phulkari", vinyl: "c", boardingpass: "d", mountains: "e", desert: "royal",
+  kites: "j", monsoon: "i", sageline: "minimal", eucalyptus: "coastal", bohoarch: "c", papercut: "d", terrazzo: "c", bauhaus: "d", bigtype: "h", magazine: "luxury",
+  newspaper: "d", marquee: "luxury", neon: "h", aurora: "c", marble: "luxury", contour: "e", origami: "l", celestial: "l", postcard: "coastal", scrapbook: "f",
+  stainedglass: "g", santorini: "g", lemongrove: "coastal", sakura: "midnight", meadow: "floral", tropical: "i", elephants: "royal", balloons: "l", rosegold: "luxury", velvetrose: "midnight",
+  chikankari: "nikah", henna: "nikah", popart: "f", pixel: "c",
 };
 
 export function sampleInvitation(template: TemplateId): InvitationData {
-  const c = COUPLES[template];
+  const who: Who = template in LIKE ? LIKE[template as keyof typeof LIKE] : (template as Classic);
+  const c = COUPLES[who];
   const on = upcoming(75);
   const place = { venue: c.venue, address: `${c.address}, ${c.city}`, mapsUrl: "", photo: null };
   const d = emptyInvitation();
   const t = TEMPLATES[template];
-  const names = EVENTS[template] ?? ["Haldi and Mehendi", "Sangeet", "Wedding ceremony", "Reception"];
+  const names = EVENTS[who] ?? ["Haldi and Mehendi", "Sangeet", "Wedding ceremony", "Reception"];
   return {
     ...d,
     template,

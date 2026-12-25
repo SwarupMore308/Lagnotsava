@@ -1,5 +1,8 @@
-import { ARCH, archPath, bananaLeaves, crescent, decoFan, diya, gopuramPath, kolam, lantern, mandala, marigold, MARIGOLD, MARIGOLD_YELLOW, nightSky, ogeePath, palm, phulkari, PINK, seaside, spray, starLattice, toran, type Art } from "@/lib/art/shapes";
-import { brideShort, formatDate, formatTime, groomShort, hashtag, heroPhotos, parentsLine, fileUrl } from "@/lib/format";
+import { archPath, bananaLeaves, crescent, decoFan, diya, kolam, lantern, mandala, marigold, MARIGOLD, MARIGOLD_YELLOW, nightSky, ogeePath, palm, phulkari, PINK, seaside, spray, starLattice, toran, type Art } from "@/lib/art/shapes";
+import { outlineOf } from "@/lib/art/frames";
+import { drawScene, type SceneId } from "@/lib/art/scenes";
+import type { Box, SceneInfo } from "@/lib/art/stage";
+import { brideShort, formatDate, formatTime, groomShort, hashtag, heroPhotos, parentsLine, fileUrl, sceneInfo } from "@/lib/format";
 import type { InvitationData, Photo } from "@/lib/schema";
 import { WORDS } from "@/lib/i18n";
 import { blessingLine, TEMPLATES, type Template } from "@/lib/templates";
@@ -23,9 +26,9 @@ function drawArt(ctx: Ctx, art: Art, x: number, y: number, w: number, o: { rotat
   ctx.restore();
 }
 
-function archAt(x: number, y: number, w: number, h: number, inset = 0, path: (i?: number) => string = archPath) {
+function archAt(x: number, y: number, w: number, h: number, inset = 0, path: (i?: number) => string = archPath, boxH = 420) {
   const p = new Path2D();
-  p.addPath(new Path2D(path(inset)), new DOMMatrix([w / ARCH.w, 0, 0, h / ARCH.h, x, y]));
+  p.addPath(new Path2D(path(inset)), new DOMMatrix([w / 300, 0, 0, h / boxH, x, y]));
   return p;
 }
 
@@ -37,18 +40,50 @@ function drawCover(ctx: Ctx, img: HTMLImageElement, x: number, y: number, w: num
   ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) * 0.42, iw, ih);
 }
 
-const OUTLINE = { arch: archPath, gopuram: gopuramPath, ogee: ogeePath } as const;
+/** Paints a whole scene. Its own coordinates already match the canvas. */
+function paintScene(ctx: Ctx, id: SceneId, w: number, h: number, info: SceneInfo): Box {
+  const scene = drawScene(id, w, h, info);
+  for (const g of scene.groups) {
+    ctx.save();
+    if (g.m) ctx.transform(...g.m);
+    const base = ctx.globalAlpha * (g.o ?? 1);
+    for (const s of g.shapes) {
+      ctx.globalAlpha = base * (s.opacity ?? 1);
+      let paint: string | CanvasGradient | undefined = s.fill;
+      if (s.g) {
+        const q = s.g.to ? ctx.createLinearGradient(...s.g.to) : ctx.createRadialGradient(s.g.at![0], s.g.at![1], 0, ...s.g.at!);
+        s.g.stops.forEach(([o, c]) => q.addColorStop(o, c));
+        paint = q;
+      }
+      if (s.text) {
+        ctx.fillStyle = paint!; ctx.font = `400 ${s.text.size}px ${s.text.font}`; ctx.textBaseline = "alphabetic";
+        ctx.textAlign = s.text.anchor === "middle" ? "center" : (s.text.anchor ?? "start");
+        ctx.fillText(s.text.s, s.text.x, s.text.y);
+        continue;
+      }
+      const p = new Path2D(s.d);
+      if (paint) { ctx.fillStyle = paint; ctx.fill(p); }
+      if (s.stroke) { ctx.strokeStyle = s.stroke; ctx.lineWidth = s.width ?? 1; ctx.lineCap = ctx.lineJoin = s.round ? "round" : "miter" as CanvasLineJoin & CanvasLineCap; ctx.setLineDash(s.dash ?? []); ctx.stroke(p); }
+    }
+    ctx.restore();
+  }
+  return scene.box;
+}
 
 /** A photo cut to the template's own frame. */
 function drawPhoto(ctx: Ctx, t: Template, img: HTMLImageElement, cx: number, top: number, h: number, zoom = 1) {
   const f = t.frame;
   const round = f === "garland" || f === "moon";
-  const outline = f === "arch" || f === "gopuram" || f === "ogee" ? OUTLINE[f] : null;
-  const w = round ? h : h * (outline ? 0.714 : 0.76);
+  const outline = outlineOf(f);
+  const w = round ? h : h * (outline ? 300 / outline.h : 0.76);
   const x = cx - w / 2;
   const cy = top + h / 2;
   let clip = new Path2D();
-  if (outline) clip = archAt(x, top, w, h, 14, outline);
+  if (outline?.matPath) {
+    ctx.save(); ctx.shadowColor = "#0004"; ctx.shadowBlur = h * 0.03; ctx.shadowOffsetY = h * 0.012; ctx.fillStyle = outline.mat!;
+    ctx.fill(archAt(x, top, w, h, 0, outline.matPath, outline.h)); ctx.restore();
+  }
+  if (outline) clip = archAt(x, top, w, h, 14, outline.path, outline.h);
   else if (f === "oval") clip.ellipse(cx, cy, w * 0.47, h * 0.47, 0, 0, Math.PI * 2);
   else if (round) clip.arc(cx, cy, h * (f === "moon" ? 0.45 : 0.4), 0, Math.PI * 2);
   else if (f === "window") clip.roundRect(x, top, w, h, [w / 2, w / 2, 0, 0]);
@@ -58,7 +93,7 @@ function drawPhoto(ctx: Ctx, t: Template, img: HTMLImageElement, cx: number, top
   drawCover(ctx, img, x, top, w, h, zoom);
   ctx.restore();
   ctx.strokeStyle = t.colors.accent;
-  if (outline) { ctx.lineWidth = h * 0.006; ctx.stroke(archAt(x, top, w, h, 6, outline)); }
+  if (outline && !outline.mat) { ctx.lineWidth = h * 0.008; ctx.stroke(archAt(x, top, w, h, 5, outline.path, outline.h)); }
   if (f === "oval") { ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.5, h * 0.5, 0, 0, Math.PI * 2); ctx.stroke(); }
   if (f === "deco") { ctx.lineWidth = 2; ctx.strokeRect(x - 12, top - 12, w + 24, h + 24); }
   if (f === "window") { ctx.lineWidth = h * 0.008; ctx.beginPath(); ctx.roundRect(x - h * 0.02, top - h * 0.02, w + h * 0.04, h + h * 0.04, [w / 2 + h * 0.02, w / 2 + h * 0.02, 0, 0]); ctx.stroke(); }
@@ -78,13 +113,19 @@ function drawPhoto(ctx: Ctx, t: Template, img: HTMLImageElement, cx: number, top
   }
 }
 
-export type Box = { x: number; y: number; w: number; h: number };
+export type { Box } from "@/lib/art/stage";
 
 /** Paints the ground and ornaments; returns the area that is safe for text. */
-export function drawBackdrop(ctx: Ctx, w: number, h: number, t: Template): Box {
+export function drawBackdrop(ctx: Ctx, w: number, h: number, t: Template, info: SceneInfo): Box {
   const c = t.colors;
   const m = Math.min(w, h);
   const tall = h > w * 1.2;
+  if (t.scene) {
+    if (!info.cover) { ctx.fillStyle = c.bg; ctx.fillRect(0, 0, w, h); }
+    const box = paintScene(ctx, t.scene, w, h, info);
+    if (t.plate) { const p = m * 0.045; ctx.save(); ctx.fillStyle = "#FFFFFF8C"; ctx.strokeStyle = "#FFFFFFDD"; ctx.lineWidth = m * 0.003; ctx.beginPath(); ctx.roundRect(box.x - p, box.y - p, box.w + 2 * p, box.h + 2 * p, m * 0.05); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    return box;
+  }
   ctx.fillStyle = c.bg;
   ctx.fillRect(0, 0, w, h);
   const inset = (x: number, top: number, bottom = top): Box => ({ x, y: top, w: w - 2 * x, h: h - top - bottom });
@@ -209,7 +250,7 @@ export function drawBackdrop(ctx: Ctx, w: number, h: number, t: Template): Box {
       drawArt(ctx, palm(), w - pw * 0.7, h - pw * 1.45, pw * 0.92, { flipX: true });
       return tall ? inset(m * 0.09, h * 0.06, h * 0.27) : inset(m * 0.14, m * 0.06, m * 0.3);
     }
-    case "luxury": {
+    default: {
       const s = Math.min(w * 0.86, h * 0.9);
       drawArt(ctx, decoFan(c.accent), (w - s) / 2, h - m * 0.05 - s / 2, s, { alpha: 0.3 });
       ctx.strokeStyle = c.accent;
@@ -233,7 +274,7 @@ export type Item =
 
 /** Stacks items in a box, shrinking everything together until it fits. */
 export function drawStack(ctx: Ctx, t: Template, box: Box, items: Item[], align: "center" | "left" = "center", zoom = 1) {
-  const upper = (it: Item & { kind: "text" }) => (t.id === "luxury" && it.font === "display" ? it.text.toUpperCase() : it.text);
+  const upper = (it: Item & { kind: "text" }) => ((t.id === "luxury" || t.caps) && it.font === "display" ? it.text.toUpperCase() : it.text);
   const face = (it: Item & { kind: "text" }, k: number) => {
     const size = it.size * k * (it.font === "display" ? t.fonts.scale : 1);
     ctx.font = `400 ${size}px ${it.font === "display" ? t.fonts.display : t.fonts.body}`;
@@ -306,7 +347,9 @@ export function loadPhoto(p: Photo): Promise<HTMLImageElement | null> {
 }
 
 export async function loadFonts(t: Template, text: string) {
-  const families = `${t.fonts.display},${t.fonts.body}`.match(/"[^"]+"/g) ?? [];
+  // Scenes may letter details in faces of their own.
+  const extra = { newspaper: `"UnifrakturCook"`, magazine: `"Tenor Sans"`, vinyl: `"Righteous"`, postcard: `"Special Elite"` }[t.id as string] ?? "";
+  const families = `${t.fonts.display},${t.fonts.body},${extra}`.match(/"[^"]+"/g) ?? [];
   await Promise.all(families.map((f) => document.fonts.load(`400 40px ${f}`, text + "Aaॐ").catch(() => [])));
 }
 
@@ -323,6 +366,8 @@ export const CARD_FORMATS = [
 export function joiner(d: InvitationData) {
   const L = WORDS[d.language];
   if (d.language !== "en") return L.weds;
+  const own = TEMPLATES[d.template].join;
+  if (own) return own === "and" ? L.and : own;
   return ["minimal", "nikah", "coastal"].includes(d.template) ? L.and : ["floral", "luxury", "midnight"].includes(d.template) ? "&" : L.weds;
 }
 
@@ -346,20 +391,29 @@ export function weddingWords(d: InvitationData) {
 
 export async function renderCard(canvas: HTMLCanvasElement, d: InvitationData, w: number, h: number, withPhoto = true) {
   const t = TEMPLATES[d.template];
-  const c = t.colors;
+  const c = { ...t.colors, ...t.on };
   const words = weddingWords(d);
-  const [photo] = await Promise.all([
+  const [first] = await Promise.all([
     withPhoto && heroPhotos(d)[0] ? loadPhoto(heroPhotos(d)[0]) : null,
-    loadFonts(t, Object.values(words).join(" ")),
+    loadFonts(t, Object.values(words).join(" ") + Object.values(sceneInfo(d)).join(" ")),
   ]);
+  const cover = t.frame === "cover" ? first : null;
+  const photo = cover ? null : first;
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d")!;
   const wide = w > h * 1.2;
   const tall = h > w * 1.2;
-  let box = drawBackdrop(ctx, w, h, t);
-  const u = (tall ? w * (photo ? 1 : 1.18) : Math.min(w, h)) / 1080;
-  const left = t.id === "minimal";
+  if (cover) {
+    drawCover(ctx, cover, 0, 0, w, h);
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#1A0F0A77"); g.addColorStop(0.35, "#1A0F0A11"); g.addColorStop(1, "#1A0F0ACC");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  }
+  let box = drawBackdrop(ctx, w, h, t, { ...sceneInfo(d), cover: !!cover });
+  // Text is sized to the space the picture leaves, not to the whole card.
+  const u = t.scene ? Math.min(tall ? w * 1.1 : Math.min(w, h) * 1.05, box.w * 1.25) / 1080 : (tall ? w * (photo ? 1 : 1.18) : Math.min(w, h)) / 1080;
+  const left = t.id === "minimal" || t.align === "left";
 
   if (photo && wide) {
     // Landscape: photo on the left, words on the right.
@@ -373,17 +427,21 @@ export async function renderCard(canvas: HTMLCanvasElement, d: InvitationData, w
   // Indian scripts hang vowel signs below the line, so give them room.
   const lead = /[\u0900-\u0DFF]/.test(words.g + words.b) ? 1.4 : 1.08;
   const nameSize = tall ? 150 : 124;
+  // Where the picture leaves little room, keep the essentials so they stay readable.
+  const brief = !!t.scene && (!!cover || (photo && !wide ? box.h < h * (tall ? 0.6 : 0.66) : box.h < h * (tall ? 0.57 : 0.5)));
+  const when = [words.date, words.time].filter(Boolean).join(brief ? ", " : "\n");
+  const where = [words.venue, words.city].filter(Boolean).join(brief ? ", " : "\n");
   const items: Item[] = [
     ...text(words.blessing, "body", 40, c.accent, 0),
-    ...(photo && !wide ? [{ kind: "photo", img: photo, size: (tall ? 620 : 330) * u, gap: 30 * u } as Item] : []),
-    ...(tall || !photo ? text(words.hosts, "body", 38, c.soft, 44) : []),
-    ...text(words.line, "body", 36, c.ink, tall ? 36 : 26),
+    ...(photo && !wide ? [{ kind: "photo", img: photo, size: (brief ? (tall ? 470 : 300) : tall ? 620 : 330) * u, gap: 30 * u } as Item] : []),
+    ...((tall || !photo) && !brief ? text(words.hosts, "body", 38, c.soft, 44) : []),
+    ...(brief ? [] : text(words.line, "body", 36, c.ink, tall ? 36 : 26)),
     ...text(words.g, "display", nameSize, c.title, 30, lead),
     ...text(words.joiner, "display", 60, c.accent, 6, 1.2),
     ...text(words.b, "display", nameSize, c.title, 6, lead),
-    ...text([words.date, words.time].filter(Boolean).join("\n"), "body", 44, c.ink, 44),
-    ...text([words.venue, words.city].filter(Boolean).join("\n"), "body", 38, c.soft, 22),
-    ...(tall ? text(words.tag, "body", 36, c.accent, 36) : []),
+    ...text(when, "body", 44, c.ink, brief ? 26 : 44),
+    ...text(where, "body", brief ? 42 : 38, c.soft, brief ? 8 : 22),
+    ...(tall && !brief ? text(words.tag, "body", 36, c.accent, 36) : []),
   ];
   // Keep the first line grammatical when the hosts line is dropped.
   if (!(tall || !photo)) items.forEach((i) => { if (i.kind === "text" && i.text === "invite you to celebrate the wedding of") i.text = "Celebrate the wedding of"; });

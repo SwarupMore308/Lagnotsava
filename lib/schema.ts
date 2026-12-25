@@ -1,4 +1,6 @@
 import { z } from "zod";
+import type { SceneId } from "./art/scenes";
+import { SCENE_IDS } from "./designs";
 import { EFFECTS, type EffectId } from "./effects";
 import { TUNE_IDS } from "./music";
 
@@ -8,8 +10,9 @@ import { TUNE_IDS } from "./music";
  *  - publishSchema requires everything a real invitation needs
  */
 
-export const TEMPLATE_IDS = ["royal", "minimal", "floral", "traditional", "luxury", "temple", "phulkari", "nikah", "midnight", "coastal"] as const;
-export type TemplateId = (typeof TEMPLATE_IDS)[number];
+const CLASSIC_IDS = ["royal", "minimal", "floral", "traditional", "luxury", "temple", "phulkari", "nikah", "midnight", "coastal"] as const;
+export type TemplateId = SceneId | (typeof CLASSIC_IDS)[number];
+export const TEMPLATE_IDS = [...SCENE_IDS, ...CLASSIC_IDS] as TemplateId[] as [TemplateId, ...TemplateId[]];
 
 export const PHOTO_CATEGORIES = [
   { id: "couple", label: "Couple" },
@@ -55,6 +58,14 @@ export const MOTIONS = [
   { id: "cinematic", label: "Cinematic", hint: "Slow focus and zoom" },
   { id: "playful", label: "Playful", hint: "Sections spring and tilt into place" },
 ] as const;
+/** How fast the page scrolls by itself once opened. */
+export const AUTO_SCROLL = [
+  { id: "slow", label: "Slow" },
+  { id: "normal", label: "Medium" },
+  { id: "fast", label: "Fast" },
+  { id: "off", label: "Off" },
+] as const;
+export type AutoScrollId = (typeof AUTO_SCROLL)[number]["id"];
 export type OpeningId = (typeof OPENINGS)[number]["id"];
 export type MotionId = (typeof MOTIONS)[number]["id"];
 const ids = <T extends string>(list: readonly { id: T }[]) => list.map((x) => x.id) as [T, ...T[]];
@@ -100,6 +111,7 @@ function build(strict: boolean) {
     opening: z.enum(ids<OpeningId>(OPENINGS)),
     effect: z.enum(ids<EffectId>(EFFECTS)),
     motion: z.enum(ids<MotionId>(MOTIONS)),
+    autoScroll: z.enum(ids<AutoScrollId>(AUTO_SCROLL)),
     showBlessing: z.boolean(),
     /** Line above the names. Empty means the design's own. */
     blessing: opt(80),
@@ -110,6 +122,8 @@ function build(strict: boolean) {
         videoId: z.union([z.literal(""), z.string().regex(/^[\w-]{11}$/)]),
         title: opt(150),
         path: z.union([z.literal(""), audioPath]),
+        /** Second of the song to begin from. */
+        start: z.number().int().min(0).max(3600),
       })
       .refine((m) => !strict || m.kind !== "youtube" || m.videoId, { path: ["kind"], message: "Choose a song, or pick another kind of music" })
       .refine((m) => !strict || m.kind !== "upload" || m.path, { path: ["kind"], message: "Upload a song, or pick another kind of music" }),
@@ -206,9 +220,10 @@ export function emptyInvitation(): InvitationData {
     opening: "doors",
     effect: "none",
     motion: "gentle",
+    autoScroll: "normal",
     showBlessing: true,
     blessing: "",
-    music: { kind: "original", tune: "shehnai", videoId: "", title: "", path: "" },
+    music: { kind: "original", tune: "shehnai", videoId: "", title: "", path: "", start: 0 },
     couple: {
       groomName: "", brideName: "", groomNick: "", brideNick: "",
       groomPhoto: null, bridePhoto: null, intro: "", hashtag: "",

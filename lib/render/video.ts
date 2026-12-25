@@ -1,4 +1,5 @@
-import { brideShort, firstName, formatDate, formatTime, groomShort, heroPhotos, fileUrl, sortEvents } from "@/lib/format";
+import { brideShort, firstName, formatDate, formatTime, groomShort, heroPhotos, fileUrl, sceneInfo, sortEvents } from "@/lib/format";
+import { drawScene } from "@/lib/art/scenes";
 import { createEffect } from "@/lib/effects";
 import { WORDS } from "@/lib/i18n";
 import { playTune } from "@/lib/music";
@@ -17,7 +18,7 @@ type Scene = { seconds: number; items: Item[] };
 
 async function buildScenes(d: InvitationData): Promise<Scene[]> {
   const t = TEMPLATES[d.template];
-  const c = t.colors;
+  const c = { ...t.colors, ...t.on };
   const words = weddingWords(d);
   const events = sortEvents(d.events).slice(0, 5);
   await loadFonts(t, Object.values(words).join(" ") + events.map((e) => e.name + e.venue).join(" "));
@@ -36,7 +37,7 @@ async function buildScenes(d: InvitationData): Promise<Scene[]> {
   heroPhotos(d).slice(0, 4).forEach((p) => pictures.push(["", p]));
   for (const [caption, p] of pictures) {
     const img = await loadPhoto(p);
-    if (img) scenes.push({ seconds: 3.2, items: [{ kind: "photo", img, size: 660, gap: 0 }, ...text(caption, "display", 64, c.title, 30)] });
+    if (img) scenes.push({ seconds: 3.2, items: [{ kind: "photo", img, size: t.scene ? Math.min(660, painterBox(d).h * 0.72) : 660, gap: 0 }, ...text(caption, "display", 64, c.title, 30)] });
   }
   for (const e of events) {
     scenes.push({
@@ -51,6 +52,11 @@ async function buildScenes(d: InvitationData): Promise<Scene[]> {
   return scenes;
 }
 
+/** The room a picture leaves for words, measured without painting it. */
+function painterBox(d: InvitationData) {
+  const t = TEMPLATES[d.template];
+  return t.scene ? drawScene(t.scene, VIDEO.w, VIDEO.h, sceneInfo(d)).box : { h: VIDEO.h };
+}
 const totalSeconds = (s: Scene[]) => s.reduce((a, x) => a + x.seconds, 0);
 
 /** Returns a painter for any moment of the video. */
@@ -59,7 +65,7 @@ function painter(d: InvitationData, scenes: Scene[]) {
   const ground = document.createElement("canvas");
   ground.width = VIDEO.w;
   ground.height = VIDEO.h;
-  const box: Box = drawBackdrop(ground.getContext("2d")!, VIDEO.w, VIDEO.h, t);
+  const box: Box = drawBackdrop(ground.getContext("2d")!, VIDEO.w, VIDEO.h, t, sceneInfo(d));
   const drift = createEffect(d.effect, VIDEO.w, VIDEO.h);
   let before = 0;
   const ease = (x: number) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
@@ -83,7 +89,7 @@ function painter(d: InvitationData, scenes: Scene[]) {
         ctx.scale(size, size);
         if (d.motion === "playful") ctx.rotate((1 - inn) * -0.05);
         ctx.translate(-cx, -cy);
-        drawStack(ctx, t, { ...box, y: box.y + (1 - inn) * 34 }, s.items, t.id === "minimal" ? "left" : "center", 1 + (p / s.seconds) * 0.09);
+        drawStack(ctx, t, { ...box, y: box.y + (1 - inn) * 34 }, s.items, t.id === "minimal" || t.align === "left" ? "left" : "center", 1 + (p / s.seconds) * 0.09);
         ctx.restore();
         return;
       }
@@ -150,7 +156,9 @@ async function record(canvas: HTMLCanvasElement, d: InvitationData, type: NonNul
       gain.gain.setValueAtTime(0.9, audio.currentTime + total - 2);
       gain.gain.linearRampToValueAtTime(0, audio.currentTime + total);
       src.connect(gain).connect(out);
-      src.start();
+      src.start(0, Math.min(d.music.start, Math.max(0, own.duration - 5)));
+      src.loopStart = d.music.start < own.duration ? d.music.start : 0;
+      src.loopEnd = own.duration;
       stopMusic = () => src.stop();
     } else stopMusic = playTune(audio, out, d.music.tune);
     out.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));

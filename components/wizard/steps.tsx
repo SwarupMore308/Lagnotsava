@@ -2,10 +2,11 @@
 
 import { CardThumb } from "@/components/CardThumb";
 import { emptyEvent, emptyInvitation, MAX_EVENTS, MAX_MEMBERS, RELATIONS, type TemplateId } from "@/lib/schema";
-import { TEMPLATE_LIST, TEMPLATES } from "@/lib/templates";
+import { TEMPLATE_LIST, TEMPLATES, type Tag } from "@/lib/templates";
 import { ArrowDown, ArrowUp, Check, Monitor, Plus, Smartphone, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
+import { TagFilter } from "../TagFilter";
 import { useWizard, type Form } from "./context";
 import { Area, PhotoField, Text } from "./fields";
 import { PreviewFrame, usePreviewDialog } from "./Preview";
@@ -189,27 +190,28 @@ export function DesignStep() {
       music: { ...data.music, tune: keep(data.music.tune, was.tune, fresh.music.tune) ? data.music.tune : now.tune },
     };
   };
+  const [tag, setTag] = useState<Tag | "all">("all");
+  const list = TEMPLATE_LIST.filter((t) => tag === "all" || t.tags.includes(tag));
   const choose = (id: TemplateId) => {
     const next = withStarts(id);
     for (const k of ["template", "opening", "effect", "music"] as const) setValue(k, next[k], { shouldDirty: true });
   };
   return (
     <>
-      <ul className="grid gap-5 lg:grid-cols-2">
-        {TEMPLATE_LIST.map((t) => {
+      <TagFilter value={tag} onChange={setTag} />
+      <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+        {list.map((t) => {
           const chosen = data.template === t.id;
           return (
-            <li key={t.id} className={`grid grid-cols-[6.5rem_1fr] gap-5 rounded border-2 bg-white p-3 sm:grid-cols-[8.5rem_1fr] ${chosen ? "border-maroon" : "border-blush-deep"}`}>
-              <CardThumb data={{ ...data, template: t.id }} label={`${t.name} card with your names`} className="w-full" />
-              <div className="self-center py-2 pr-1">
-                <h3 className="font-display text-xl leading-tight text-maroon">{t.name}</h3>
-                <p className="mt-2 flex items-center gap-1.5">{t.swatches.map((s) => <i key={s} className="h-5 w-5 rounded-full border border-black/15" style={{ background: s }} aria-hidden="true" />)}</p>
-                <p className="hint mt-1">{t.palette}</p>
-                <p className="mt-2 hidden sm:block">{t.description}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button type="button" className={`btn ${chosen ? "btn-main" : ""}`} aria-pressed={chosen} onClick={() => choose(t.id)}>{chosen ? <><Check size={18} aria-hidden="true" /> Selected</> : "Select"}<span className="sr-only"> {t.name}</span></button>
-                  <button type="button" className="btn" onClick={() => show(withStarts(t.id))}>Preview<span className="sr-only"> {t.name}</span></button>
-                </div>
+            <li key={t.id} className="flex flex-col">
+              <button type="button" onClick={() => show(withStarts(t.id))} aria-label={`Preview ${t.name}`} className={`block overflow-hidden rounded border-2 bg-white p-1 ${chosen ? "border-maroon ring-2 ring-maroon" : "border-blush-deep hover:border-maroon"}`}>
+                <CardThumb data={{ ...data, template: t.id }} w={360} h={640} label={`${t.name} card with your names`} className="w-full" />
+              </button>
+              <h3 className="mt-2.5 font-display text-lg leading-tight text-maroon">{t.name}</h3>
+              <p className="hint leading-snug">{t.palette}</p>
+              <div className="mt-2 flex flex-wrap gap-2 pt-0.5">
+                <button type="button" className={`btn px-3 ${chosen ? "btn-main" : ""}`} aria-pressed={chosen} onClick={() => choose(t.id)}>{chosen ? <><Check size={18} aria-hidden="true" /> Selected</> : "Select"}<span className="sr-only"> {t.name}</span></button>
+                <button type="button" className="btn px-3" onClick={() => show(withStarts(t.id))}>Preview<span className="sr-only"> {t.name}</span></button>
               </div>
             </li>
           );
