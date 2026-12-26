@@ -5,7 +5,7 @@ import { Art } from "@/components/Art";
 import { brideShort, calendar, cityLine, dateParts, directionsUrl, firstName, formatDate, formatTime, formatTimeRange, groomShort, hashtag, heroPhotos, invitationMessage, mapEmbedUrl, parentsLine, sceneInfo, sortEvents, zonedToUtc } from "@/lib/format";
 import { WORDS, type Words } from "@/lib/i18n";
 import type { Family, InvitationData, WeddingEvent, Wish } from "@/lib/schema";
-import { pictureVars, TEMPLATES, templateVars, type Template } from "@/lib/templates";
+import { pictureVars, designOf, templateVars, type Template } from "@/lib/templates";
 import { motion, MotionConfig, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { CalendarPlus, MapPin, Phone, Radio } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -25,7 +25,7 @@ export function Invitation({ data: d, slug, guest = "", wishes = [] }: { data: I
   // Which opening scene the visitor has tapped through. Keyed by scene, so
   // choosing another one in the wizard's preview covers the page again.
   const [opened, setOpened] = useState("none");
-  const t = TEMPLATES[d.template];
+  const t = designOf(d);
   const g = groomShort(d);
   const b = brideShort(d);
   const names = `${g} ${L.and} ${b}`;
@@ -42,7 +42,7 @@ export function Invitation({ data: d, slug, guest = "", wishes = [] }: { data: I
   return (
     <MotionConfig reducedMotion="user">
       <MotionStyle value={d.motion}>
-      <div className="inv" data-t={t.id} data-ev={t.events} data-scene={t.scene ? "" : undefined} data-head={t.skin?.head} data-edge={t.skin?.edge} data-tex={t.skin?.tex} lang={d.language} style={templateVars(t)}>
+      <div className="inv" data-t={t.id} data-ev={t.events} data-scene={t.scene ? "" : undefined} data-head={t.skin?.head} data-edge={t.skin?.edge} data-tex={t.skin?.tex} data-still={d.custom.still || undefined} lang={d.language} style={templateVars(t)}>
         <noscript><style>{`[data-reveal],.hero *{opacity:1!important;transform:none!important;filter:none!important}.opening{display:none!important}`}</style></noscript>
         <Progress />
         <SectionDots sections={sections} />

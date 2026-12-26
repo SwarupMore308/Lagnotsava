@@ -71,7 +71,7 @@ export function Heading({ t, children }: { t: Template; children: React.ReactNod
   if (t.scene) {
     return (
       <Reveal className="inv-heading" >
-        <Art art={emblem(t.scene)} className="inv-emblem" />
+        {!t.bare && <Art art={emblem(t.scene, t.hue)} className="inv-emblem" />}
         <h2><span>{children}</span></h2>
       </Reveal>
     );
@@ -114,7 +114,7 @@ export function Portrait({ t, photo, name, className = "" }: { t: Template; phot
             <image href={thumbUrl(photo)} x="14" y="14" width="272" height={mat && t.frame === "polaroid" ? 272 : h - 28} preserveAspectRatio="xMidYMid slice" />
           ) : (
             <>
-              {t.scene ? <Watermark art={emblem(t.scene)} h={h} /> : <g opacity="0.3" transform="translate(-30 60) scale(0.6)">
+              {t.scene ? <Watermark art={emblem(t.scene, t.hue)} h={h} /> : <g opacity="0.3" transform="translate(-30 60) scale(0.6)">
                 {tinted(t.id === "temple" ? "kolam" : "mandala", t.colors.accent).shapes.map((s, i) => <path key={i} d={s.d} fill={s.fill ?? "none"} stroke={s.stroke} strokeWidth={2} />)}
               </g>}
               <text x="150" y={t.scene ? h / 2 + 42 - (t.frame === "polaroid" ? 30 : 0) : 285} textAnchor="middle" className="inv-monogram" fill={t.colors.title} fontSize={t.scene ? 120 * Math.min(1.25, Math.max(0.6, t.fonts.scale)) : 130}>{initial(name)}</text>
@@ -140,5 +140,5 @@ function Watermark({ art, h }: { art: ArtData; h: number }) {
 }
 /** The design's emblem, large and half off the page, at the edge of a section. */
 export function Flourish({ t, side }: { t: Template; side: "left" | "right" }) {
-  return t.scene ? <div className={`inv-flourish ${side}`} aria-hidden="true"><Art art={emblem(t.scene)} /></div> : null;
+  return t.scene && !t.bare ? <div className={`inv-flourish ${side}`} aria-hidden="true"><Art art={emblem(t.scene, t.hue)} /></div> : null;
 }

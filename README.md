@@ -91,10 +91,13 @@ Photos from those drafts stay in the bucket, in folders named after the invitati
 
 ## Designs
 
-There are 64. The 54 scene designs come from three files:
+There are 80. The 70 scene designs come from these files:
 
 - `lib/art/scenes.ts` draws each full picture. The same code paints the page, the cards and the video, and fits any screen shape.
+- `lib/art/faith.ts` holds the sixteen inspired by religious traditions. A faith's own symbol is drawn through `symbol()`, so couples can leave it out.
 - `lib/designs.ts` holds each design's colours, lettering, photo frame, event layout and section style.
 - `lib/art/emblems.ts` has the small drawing repeated over headings.
 
 To add one, give it the same id in all three, plus a sample couple in `lib/sample.ts`. The original ten are in `lib/templates.ts`.
+
+Couples can adjust parts of a design (colours, lettering, photo frame, event layout and a few switches). Their choices are saved in `custom`, and `designOf` in `lib/templates.ts` applies them for the page, cards and video.

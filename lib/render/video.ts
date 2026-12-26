@@ -4,7 +4,7 @@ import { createEffect } from "@/lib/effects";
 import { WORDS } from "@/lib/i18n";
 import { playTune } from "@/lib/music";
 import type { InvitationData } from "@/lib/schema";
-import { TEMPLATES } from "@/lib/templates";
+import { designOf } from "@/lib/templates";
 import { type Box, drawBackdrop, drawStack, type Item, loadFonts, loadPhoto, weddingWords } from "./canvas";
 
 /**
@@ -17,7 +17,7 @@ const VIDEO = { w: 720, h: 1280, fps: 30 };
 type Scene = { seconds: number; items: Item[] };
 
 async function buildScenes(d: InvitationData): Promise<Scene[]> {
-  const t = TEMPLATES[d.template];
+  const t = designOf(d);
   const c = { ...t.colors, ...t.on };
   const words = weddingWords(d);
   const events = sortEvents(d.events).slice(0, 5);
@@ -54,14 +54,14 @@ async function buildScenes(d: InvitationData): Promise<Scene[]> {
 
 /** The room a picture leaves for words, measured without painting it. */
 function painterBox(d: InvitationData) {
-  const t = TEMPLATES[d.template];
+  const t = designOf(d);
   return t.scene ? drawScene(t.scene, VIDEO.w, VIDEO.h, sceneInfo(d)).box : { h: VIDEO.h };
 }
 const totalSeconds = (s: Scene[]) => s.reduce((a, x) => a + x.seconds, 0);
 
 /** Returns a painter for any moment of the video. */
 function painter(d: InvitationData, scenes: Scene[]) {
-  const t = TEMPLATES[d.template];
+  const t = designOf(d);
   const ground = document.createElement("canvas");
   ground.width = VIDEO.w;
   ground.height = VIDEO.h;

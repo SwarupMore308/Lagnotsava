@@ -1,13 +1,14 @@
 "use client";
 
 import { CardThumb } from "@/components/CardThumb";
-import { emptyEvent, emptyInvitation, MAX_EVENTS, MAX_MEMBERS, RELATIONS, type TemplateId } from "@/lib/schema";
+import { emptyEvent, emptyInvitation, plainCustom, MAX_EVENTS, MAX_MEMBERS, RELATIONS, type TemplateId } from "@/lib/schema";
 import { TEMPLATE_LIST, TEMPLATES, type Tag } from "@/lib/templates";
 import { ArrowDown, ArrowUp, Check, Monitor, Plus, Smartphone, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { TagFilter } from "../TagFilter";
 import { useWizard, type Form } from "./context";
+import { Customise } from "./Customise";
 import { Area, PhotoField, Text } from "./fields";
 import { PreviewFrame, usePreviewDialog } from "./Preview";
 
@@ -185,19 +186,25 @@ export function DesignStep() {
     return {
       ...data,
       template: id,
+      // Another design starts as it was drawn; re-choosing the same one keeps the changes.
+      custom: id === data.template ? data.custom : plainCustom(),
       opening: keep(data.opening, was.opening, fresh.opening) ? data.opening : now.opening,
       effect: keep(data.effect, was.effect, fresh.effect) ? data.effect : now.effect,
       music: { ...data.music, tune: keep(data.music.tune, was.tune, fresh.music.tune) ? data.music.tune : now.tune },
     };
   };
+  const plain = plainCustom();
   const [tag, setTag] = useState<Tag | "all">("all");
   const list = TEMPLATE_LIST.filter((t) => tag === "all" || t.tags.includes(tag));
   const choose = (id: TemplateId) => {
     const next = withStarts(id);
-    for (const k of ["template", "opening", "effect", "music"] as const) setValue(k, next[k], { shouldDirty: true });
+    for (const k of ["template", "custom", "opening", "effect", "music"] as const) setValue(k, next[k], { shouldDirty: true });
   };
   return (
     <>
+      <p className="mb-4"><a href="#designs" className="link inline-flex min-h-11 items-center underline">Browse all {TEMPLATE_LIST.length} designs</a></p>
+      <Customise onPreview={() => show(data)} />
+      <h2 id="designs" className="mb-4 scroll-mt-32 font-display text-2xl text-maroon">All designs</h2>
       <TagFilter value={tag} onChange={setTag} />
       <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
         {list.map((t) => {
@@ -205,12 +212,13 @@ export function DesignStep() {
           return (
             <li key={t.id} className="flex flex-col">
               <button type="button" onClick={() => show(withStarts(t.id))} aria-label={`Preview ${t.name}`} className={`block overflow-hidden rounded border-2 bg-white p-1 ${chosen ? "border-maroon ring-2 ring-maroon" : "border-blush-deep hover:border-maroon"}`}>
-                <CardThumb data={{ ...data, template: t.id }} w={360} h={640} label={`${t.name} card with your names`} className="w-full" />
+                <CardThumb data={{ ...data, template: t.id, custom: chosen ? data.custom : plain }} w={360} h={640} label={`${t.name} card with your names`} className="w-full" />
               </button>
               <h3 className="mt-2.5 font-display text-lg leading-tight text-maroon">{t.name}</h3>
               <p className="hint leading-snug">{t.palette}</p>
               <div className="mt-2 flex flex-wrap gap-2 pt-0.5">
                 <button type="button" className={`btn px-3 ${chosen ? "btn-main" : ""}`} aria-pressed={chosen} onClick={() => choose(t.id)}>{chosen ? <><Check size={18} aria-hidden="true" /> Selected</> : "Select"}<span className="sr-only"> {t.name}</span></button>
+                {chosen && <button type="button" className="btn px-3" onClick={() => document.getElementById("customise")?.scrollIntoView({ block: "center" })}>Customise</button>}
                 <button type="button" className="btn px-3" onClick={() => show(withStarts(t.id))}>Preview<span className="sr-only"> {t.name}</span></button>
               </div>
             </li>

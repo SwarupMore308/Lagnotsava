@@ -19,6 +19,7 @@
 @keyframes sc-spin { to { transform: rotate(360deg); } }
 @keyframes sc-drift { 50% { transform: translateX(2%); } }
 .scene-art[data-away] * { animation-play-state: paused; }
+[data-still] .scene-art * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .scene-art * { animation: none !important; } }
 
 /* opening screen: words sit in the space each picture leaves for them */

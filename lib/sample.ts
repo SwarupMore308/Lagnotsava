@@ -14,11 +14,15 @@ const EVENTS: Partial<Record<string, string[]>> = {
   nikah: ["Manjha", "Mehndi night", "Nikah", "Walima"],
   coastal: ["Roce", "Sundowner", "Church ceremony", "Beach reception"],
   g: ["Mehndi and music", "Rehearsal dinner", "Church ceremony", "Reception"],
+  m: ["Mehndi", "Sangeet", "Wedding ceremony", "Reception"],
+  n: ["Welcome dinner", "Lamp lighting", "Blessing ceremony", "Reception"],
+  o: ["Mehndi night", "Shabbat dinner", "Chuppah ceremony", "Reception"],
+  p: ["Madhavsaro", "Adarni", "Lagan ceremony", "Reception"],
   b: ["Manjha", "Mehndi night", "Nikah", "Walima"],
 };
 
 type Classic = "royal" | "minimal" | "floral" | "traditional" | "luxury" | "temple" | "phulkari" | "nikah" | "midnight" | "coastal";
-type Who = Classic | "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l";
+type Who = Classic | "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m" | "n" | "o" | "p";
 const COUPLES: Record<Who, { g: string; b: string; gf: string; gm: string; bf: string; bm: string; venue: string; address: string; city: string; state: string; intro: string; tag: string; gs: string; bs: string }> = {
   royal: { g: "Rahul Rathore", b: "Priya Shekhawat", gf: "Vikram Rathore", gm: "Sunita Rathore", bf: "Mahendra Shekhawat", bm: "Kavita Shekhawat", venue: "The Lake Courtyard", address: "Old City Road, near the clock tower", city: "Udaipur", state: "Rajasthan", intro: "They met over a missed train and a shared cup of chai. Seven years on, they still argue about whose fault it was.", tag: "RahulWedsPriya", gs: "Aditya Rathore", bs: "Meera Shekhawat" },
   minimal: { g: "Arjun Menon", b: "Tara Nair", gf: "Suresh Menon", gm: "Latha Menon", bf: "Rajan Nair", bm: "Deepa Nair", venue: "The Glasshouse", address: "12 Lakeside Avenue", city: "Kochi", state: "Kerala", intro: "Two architects, one very long shared desk, and finally a home they both agree on.", tag: "ArjunAndTara", gs: "Nikhil Menon", bs: "Anjali Nair" },
@@ -42,10 +46,16 @@ const COUPLES: Record<Who, { g: string; b: string; gf: string; gm: string; bf: s
   j: { g: "Mihir Trivedi", b: "Naina Vyas", gf: "Ketan Trivedi", gm: "Falguni Trivedi", bf: "Nilesh Vyas", bm: "Alpa Vyas", venue: "Heritage Haveli", address: "Walled City", city: "Ahmedabad", state: "Gujarat", intro: "He cut her kite on Uttarayan. She made him climb up and fetch it.", tag: "MihirAndNaina", gs: "Parth Trivedi", bs: "Kavya Vyas" },
   k: { g: "Abhay Meena", b: "Gauri Pawar", gf: "Ramesh Meena", gm: "Kanta Meena", bf: "Suresh Pawar", bm: "Lata Pawar", venue: "Sahyadri Courtyard", address: "College Road", city: "Nashik", state: "Maharashtra", intro: "She was painting the village wall. He held the ladder all afternoon.", tag: "AbhayWedsGauri", gs: "Vijay Meena", bs: "Rupali Pawar" },
   l: { g: "Reyansh Ghosh", b: "Aditi Basu", gf: "Tapan Ghosh", gm: "Sudeshna Ghosh", bf: "Arup Basu", bm: "Chandana Basu", venue: "The Observatory Lawn", address: "Hill Cart Road", city: "Darjeeling", state: "West Bengal", intro: "Two people, one telescope, and a very cloudy night.", tag: "ReyanshAndAditi", gs: "Shubho Ghosh", bs: "Titli Basu" },
+  m: { g: "Rishabh Doshi", b: "Khushi Mehta", gf: "Bharat Doshi", gm: "Nita Doshi", bf: "Jayesh Mehta", bm: "Daksha Mehta", venue: "Marble Court", address: "Hill Road", city: "Palitana", state: "Gujarat", intro: "They met planning a cousin's wedding and quietly started on their own.", tag: "RishabhWedsKhushi", gs: "Harsh Doshi", bs: "Mansi Mehta" },
+  n: { g: "Anand Barua", b: "Maitri Sharma", gf: "Prabir Barua", gm: "Sulekha Barua", bf: "Dinesh Sharma", bm: "Vandana Sharma", venue: "Lotus Retreat", address: "Monastery Road", city: "Gangtok", state: "Sikkim", intro: "A silent retreat, a shared umbrella, and a great deal to say afterwards.", tag: "AnandAndMaitri", gs: "Tapan Barua", bs: "Ritu Sharma" },
+  o: { g: "Daniel Abraham", b: "Leah Moses", gf: "Samuel Abraham", gm: "Ruth Abraham", bf: "Joseph Moses", bm: "Miriam Moses", venue: "The Olive Courtyard", address: "Synagogue Lane", city: "Kochi", state: "Kerala", intro: "Their grandmothers introduced them. Both still claim the credit.", tag: "DanielAndLeah", gs: "Aaron Abraham", bs: "Esther Moses" },
+  p: { g: "Cyrus Contractor", b: "Freya Daruwala", gf: "Rustom Contractor", gm: "Shireen Contractor", bf: "Homi Daruwala", bm: "Zarin Daruwala", venue: "The Old Baug", address: "Grant Road", city: "Mumbai", state: "Maharashtra", intro: "He burnt the first dhansak he cooked for her. She had seconds.", tag: "CyrusAndFreya", gs: "Jehan Contractor", bs: "Tanaz Daruwala" },
 };
 
 /** Which made-up couple shows off each scene design. */
 const LIKE: Record<Exclude<TemplateId, Classic>, Who> = {
+  templebells: "traditional", kalash: "traditional", minaret: "b", noorgeometry: "nikah", goldenwater: "phulkari", kesri: "phulkari", whitechapel: "g", candlelit: "g",
+  marbletemple: "m", auspicious: "m", stupadawn: "n", bodhitree: "n", chuppah: "o", pomegranate: "o", chalkflame: "p", manylamps: "d",
   marigoldpop: "f", palace: "royal", peacock: "b", lotuspond: "i", pichwai: "j", warli: "k", madhubani: "l", blockprint: "b", ajrakh: "a", kanjivaram: "temple",
   rangoli: "f", flowercanopy: "floral", festoon: "e", fireworks: "h", disco: "h", filmposter: "phulkari", vinyl: "c", boardingpass: "d", mountains: "e", desert: "royal",
   kites: "j", monsoon: "i", sageline: "minimal", eucalyptus: "coastal", bohoarch: "c", papercut: "d", terrazzo: "c", bauhaus: "d", bigtype: "h", magazine: "luxury",

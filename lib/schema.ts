@@ -112,6 +112,17 @@ function build(strict: boolean) {
     effect: z.enum(ids<EffectId>(EFFECTS)),
     motion: z.enum(ids<MotionId>(MOTIONS)),
     autoScroll: z.enum(ids<AutoScrollId>(AUTO_SCROLL)),
+    /** The couple's own adjustments to the design. Empty means as designed. */
+    custom: z.object({
+      hue: z.union([0, 45, 90, 135, 180, 225, 270, 315].map((v) => z.literal(v)) as [z.ZodLiteral<number>, z.ZodLiteral<number>]),
+      lettering: z.enum(["", "rozha", "playfair", "cinzel", "forum", "vibes", "parisienne", "caveat", "lobster", "josefin", "abril", "yatra"]),
+      frame: z.enum(["", "arch", "ogee", "window", "round", "oval", "pill", "octagon", "scallop", "flower", "leaf", "blob", "polaroid", "rect"]),
+      events: z.enum(["", "frame", "ticket", "table", "path", "timeline", "bento", "poster", "polaroid", "stub", "arch"]),
+      join: z.enum(["", "weds", "&", "and"]),
+      symbol: z.boolean(),
+      drawings: z.boolean(),
+      still: z.boolean(),
+    }),
     showBlessing: z.boolean(),
     /** Line above the names. Empty means the design's own. */
     blessing: opt(80),
@@ -212,6 +223,8 @@ export function emptyEvent(name = ""): WeddingEvent {
   };
 }
 
+export const plainCustom = (): InvitationData["custom"] => ({ hue: 0, lettering: "", frame: "", events: "", join: "", symbol: true, drawings: true, still: false });
+
 export function emptyInvitation(): InvitationData {
   const family = (): Family => ({ father: "", mother: "", members: [], photo: null });
   return {
@@ -221,6 +234,7 @@ export function emptyInvitation(): InvitationData {
     effect: "none",
     motion: "gentle",
     autoScroll: "normal",
+    custom: plainCustom(),
     showBlessing: true,
     blessing: "",
     music: { kind: "original", tune: "shehnai", videoId: "", title: "", path: "", start: 0 },
@@ -245,7 +259,7 @@ export function upgrade(raw: unknown): InvitationData {
   const music = typeof d.music === "object" && d.music ? { ...base.music, ...d.music } : { ...base.music, kind: d.music === false ? ("none" as const) : base.music.kind };
   // Invitations from before opening scenes existed keep opening straight away.
   const older = raw !== null && typeof raw === "object" && !("opening" in raw);
-  return { ...base, ...(older ? { opening: "none" as const } : {}), ...d, music, details: { ...base.details, ...d.details } };
+  return { ...base, ...(older ? { opening: "none" as const } : {}), ...d, music, custom: { ...base.custom, ...d.custom }, details: { ...base.details, ...d.details } };
 }
 
 /** Every storage path an invitation refers to: photos, their small copies, and the song. */

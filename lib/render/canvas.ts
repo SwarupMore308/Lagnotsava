@@ -5,7 +5,7 @@ import type { Box, SceneInfo } from "@/lib/art/stage";
 import { brideShort, formatDate, formatTime, groomShort, hashtag, heroPhotos, parentsLine, fileUrl, sceneInfo } from "@/lib/format";
 import type { InvitationData, Photo } from "@/lib/schema";
 import { WORDS } from "@/lib/i18n";
-import { blessingLine, TEMPLATES, type Template } from "@/lib/templates";
+import { blessingLine, designOf, type Template, TEMPLATES } from "@/lib/templates";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -365,6 +365,8 @@ export const CARD_FORMATS = [
 /** "weds", "and" or "&", in the invitation's language. */
 export function joiner(d: InvitationData) {
   const L = WORDS[d.language];
+  const chosen = d.custom.join;
+  if (chosen) return chosen === "&" ? "&" : chosen === "and" ? L.and : L.weds;
   if (d.language !== "en") return L.weds;
   const own = TEMPLATES[d.template].join;
   if (own) return own === "and" ? L.and : own;
@@ -390,7 +392,7 @@ export function weddingWords(d: InvitationData) {
 }
 
 export async function renderCard(canvas: HTMLCanvasElement, d: InvitationData, w: number, h: number, withPhoto = true) {
-  const t = TEMPLATES[d.template];
+  const t = designOf(d);
   const c = { ...t.colors, ...t.on };
   const words = weddingWords(d);
   const [first] = await Promise.all([

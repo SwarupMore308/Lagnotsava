@@ -82,7 +82,7 @@ const HEADLINE: Record<Lang, string> = { en: "The Wedding Chronicle", hi: "рд╡рд
 /** The details a scene may letter into its picture. */
 export function sceneInfo(d: InvitationData) {
   const p = dateParts(d.details.date, d.language);
-  return { g: groomShort(d), b: brideShort(d), day: p ? String(p.day) : "", month: p?.month ?? "", year: p ? String(p.year) : "", city: d.details.city, headline: HEADLINE[d.language] };
+  return { g: groomShort(d), b: brideShort(d), day: p ? String(p.day) : "", month: p?.month ?? "", year: p ? String(p.year) : "", city: d.details.city, headline: HEADLINE[d.language], hue: d.custom.hue, plain: !d.custom.symbol };
 }
 
 /** Public address of an uploaded photo or song. */

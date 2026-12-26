@@ -1,6 +1,7 @@
+import * as F from "./faith";
 import * as M from "./motifs";
-import { circle, crescent, MARIGOLD, petal, polar, type Art, type Shape } from "./shapes";
-import type { SceneId } from "./scenes";
+import { circle, crescent, lantern, MARIGOLD, petal, polar, type Art, type Shape } from "./shapes";
+import { shiftShapes, type SceneId } from "./scenes";
 
 /** One small drawing per scene design, repeated through the page: over headings, in corners, on cards. */
 const PI = Math.PI;
@@ -8,6 +9,22 @@ const sq = (shapes: Shape[]): Art => ({ w: 200, h: 200, shapes });
 const pinkRose = ["#B4506C", "#D0728A", "#E9A0B2", "#F6C9D3"];
 
 const MAKE: Record<SceneId, () => Art> = {
+  templebells: () => F.bell(),
+  kalash: () => F.kalash(),
+  minaret: () => lantern("#E9C46A"),
+  noorgeometry: () => sq([0, PI / 4].map((a): Shape => ({ d: M.poly(...[0, 1, 2, 3].map((i) => polar(100, 100, 88, a + (PI * i) / 2))), stroke: "#C99B3B", width: 9 })).concat([{ d: circle(100, 100, 24), fill: "#0F5257" }])),
+  goldenwater: () => sq([{ d: M.dome(100, 170, 74), fill: "#F2B632" }, { d: M.rect(30, 170, 140, 14), fill: "#C98312" }]),
+  kesri: () => M.flower(["#F7B500", "#FFD21F", "#C98312", "#FFF3D6"], 4, 48),
+  whitechapel: () => { const l = F.lily(["#FFFFFF", "#E3D3BF"], "#5E8558"); return { w: 200, h: 230, shapes: [{ d: circle(100, 120, 98), fill: "#9DB693" }, ...l.shapes.slice(3)] }; },
+  candlelit: () => sq([{ d: M.rect(80, 88, 40, 104), fill: "#EBD8B6" }, { d: "M100 10C124 46 118 78 100 78C82 78 76 46 100 10Z", fill: "#F2A33C" }]),
+  marbletemple: () => M.lotus(["#F3C9CF", "#F9DEE1", "#FFFFFF", "#B5822E"]),
+  auspicious: () => M.fish(["#D8752A", "#A32638", "#F2C14E", "#5A1420"]),
+  stupadawn: () => sq(["#3D7CC9", "#FFFFFF", "#D9413A", "#3E9B5F", "#F2C230"].map((fill, i): Shape => ({ d: `M${4 + i * 39} ${60 + Math.sin((i / 4) * PI) * 22}h35l3 62q-20 10 -40 0Z`, fill, stroke: "#8A7A6A", width: 2 }))),
+  bodhitree: () => F.bodhiLeaf("#E2A02C", "#8A5A12"),
+  chuppah: () => M.flower(["#7FA6D1", "#B7CFE8", "#F2C65A", "#FFFFFF"], 6, 34),
+  pomegranate: () => F.pomegranate(),
+  chalkflame: () => F.fireUrn(["#DDE3E8", "#9FAAB5"]),
+  manylamps: () => sq([{ d: circle(100, 84, 78), fill: "#FFB648", opacity: 0.25 }, { d: "M30 120Q100 220 170 120Z", fill: "#C8553D" }, { d: "M100 20C136 70 128 118 100 118C72 118 64 70 100 20Z", fill: "#FFD98A" }]),
   marigoldpop: () => M.pompom(["#F58A07", "#FFA21A", "#FFB938", "#FFD166", "#F58A07"]),
   palace: () => { const p = M.dome(100, 130, 52); return sq([{ d: p, fill: "#FFB56B" }, { d: M.rect(40, 130, 120, 12) + M.rect(52, 142, 12, 48) + M.rect(136, 142, 12, 48) + M.rect(34, 188, 132, 10), fill: "#FFB56B" }, { d: "M76 188V168C76 152 90 150 100 144C110 150 124 152 124 168V188Z", fill: "#FFE9B8" }]); },
   peacock: () => { const f = M.peacockFeather(); return { w: 160, h: 230, shapes: f.shapes.slice(-23) }; },
@@ -63,8 +80,9 @@ const MAKE: Record<SceneId, () => Art> = {
   popart: () => sq([{ d: M.heartPath(100, 96, 84), fill: "#FF3D7F", stroke: "#151515", width: 9 }, { d: "M52 66C56 50 66 44 76 46", stroke: "#FFFFFF", width: 10, round: true }]),
   pixel: () => M.pixels([".##...##.", "####.####", "#o#######", "#o#######", "#########", ".#######.", "..#####..", "...###...", "....#...."], { "#": "#FF3D6E", o: "#FFC2D6" }),
 };
-const kept = new Map<SceneId, Art>();
-export function emblem(id: SceneId) {
-  if (!kept.has(id)) kept.set(id, MAKE[id]());
-  return kept.get(id)!;
+const kept = new Map<string, Art>();
+export function emblem(id: SceneId, hue = 0) {
+  const key = `${id}${hue}`;
+  if (!kept.has(key)) { const a = MAKE[id](); kept.set(key, hue ? { ...a, shapes: shiftShapes(a.shapes, hue) } : a); }
+  return kept.get(key)!;
 }

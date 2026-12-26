@@ -7,7 +7,7 @@ export type Group = { shapes: Shape[]; m?: [number, number, number, number, numb
 export type Box = { x: number; y: number; w: number; h: number };
 export type Scene = { w: number; h: number; groups: Group[]; box: Box };
 /** The couple's own details, for scenes that letter them into the picture. */
-export type SceneInfo = { g: string; b: string; day: string; month: string; year: string; city: string; headline: string; /** The couple's photo already fills the picture. */ cover?: boolean };
+export type SceneInfo = { g: string; b: string; day: string; month: string; year: string; city: string; headline: string; /** The couple's photo already fills the picture. */ cover?: boolean; /** Colour turn in degrees chosen by the couple. */ hue?: number; /** Leave out the faith's own symbol. */ plain?: boolean };
 
 type Place = { rot?: number; flip?: boolean; anim?: Anim; o?: number; delay?: number };
 /** left, top, right and bottom margins, as fractions of the picture. */

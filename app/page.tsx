@@ -1,3 +1,4 @@
+import { TEMPLATE_LIST } from "@/lib/templates";
 import { Brand } from "@/components/Brand";
 import { Designs, Haveli, SamplePhone } from "@/components/landing/Windows";
 import { BRAND } from "@/lib/brand";
@@ -7,7 +8,7 @@ import "./landing.css";
 const STEPS = [
   ["Tell us about the wedding", "Names, families, events and venues, one short page at a time. Your progress saves as you type."],
   ["Add your photos", "Choose them straight from your phone. Crop each one to fit, and we resize them so the page opens quickly."],
-  ["Pick a design", "See all 64 with your own names on them. Then choose the music, the opening scene and what drifts through the air."],
+  ["Pick a design", `See all ${TEMPLATE_LIST.length} with your own names on them. Then choose the music, the opening scene and what drifts through the air.`],
   ["Share one link", "Send it on WhatsApp, print the QR code, or post the card and video."],
 ];
 const FEATURES = [
@@ -73,7 +74,7 @@ export default function Home() {
         </section>
 
         <section id="designs" className="mx-auto max-w-6xl px-5 pb-24">
-          <h2 className="font-display text-4xl text-maroon sm:text-5xl">64 designs, 64 different weddings</h2>
+          <h2 className="font-display text-4xl text-maroon sm:text-5xl">{TEMPLATE_LIST.length} designs, {TEMPLATE_LIST.length} different weddings</h2>
           <Designs />
         </section>
 
@@ -91,7 +92,7 @@ export default function Home() {
             <p className="font-display text-7xl text-[#ebc77e] sm:text-8xl">Free</p>
             <div>
               <h2 className="text-2xl font-semibold">Everything is included, for every wedding</h2>
-              <p className="mt-2 max-w-xl text-lg">All 64 designs, 40 photos, unlimited replies, cards, video and QR code. No watermark and no card details.</p>
+              <p className="mt-2 max-w-xl text-lg">All {TEMPLATE_LIST.length} designs, 40 photos, unlimited replies, cards, video and QR code. No watermark and no card details.</p>
               <Link href="/create" className="btn mt-6 border-ivory bg-ivory text-maroon hover:bg-blush focus-visible:outline-ivory">Create your invitation</Link>
             </div>
           </div>

@@ -1,41 +1,11 @@
 import { crescent, mandala, n, petal, polar, pt, MARIGOLD, MARIGOLD_YELLOW, circle, marigold, type Shape } from "./shapes";
+import { faith } from "./faith";
+import { hills, leafAt, PI, range, ridge, stars, swag } from "./kit";
 import * as M from "./motifs";
+import { shift } from "../color";
 import { Stage, type Scene, type SceneInfo } from "./stage";
 
 const { rect, rrect, poly, line, ellipse, seeded } = M;
-const PI = Math.PI;
-const range = (k: number) => Array.from({ length: k }, (_, i) => i);
-/** A wavy band from y down to the bottom of the picture. */
-function hills(s: Stage, y: number, amp: number, bumps: number, seed: number, floor = s.h) {
-  const r = seeded(seed);
-  const step = s.w / bumps;
-  let d = `M${pt(-step, y)}`;
-  for (let i = 0; (i - 1) * step < s.w; i++) { const x = (i - 1) * step; d += `C${pt(x + step * 0.4, y - amp * (0.4 + r()))} ${pt(x + step * 0.7, y - amp * (0.2 + r()))} ${pt(x + step, y + amp * (r() - 0.5) * 0.7)}`; }
-  return `${d}V${n(floor)}H${n(-step)}Z`;
-}
-function ridge(s: Stage, y: number, amp: number, count: number, seed: number) {
-  const r = seeded(seed);
-  let d = `M0 ${n(y)}`;
-  for (let i = 0; i <= count; i++) d += `L${pt((s.w * i) / count, y - (i % 2 ? amp * (0.5 + r() * 0.5) : amp * r() * 0.35))}`;
-  return `${d}V${n(s.h)}H0Z`;
-}
-function stars(s: Stage, count: number, color: string, until: number, seed = 5) {
-  const r = seeded(seed);
-  const all = range(count).map((): Shape => ({ d: circle(r() * s.w, r() * until, s.m * (0.0012 + r() * 0.0022)), fill: color, opacity: n(0.35 + r() * 0.65) }));
-  s.add(...all.filter((_, i) => i % 3));
-  s.moving("twinkle", all.filter((_, i) => i % 6 === 0));
-  s.moving("twinkle", all.filter((_, i) => i % 6 === 3), 1.6);
-}
-/** Bulbs or beads along a sagging line. */
-function swag(x0: number, y0: number, x1: number, y1: number, sag: number, count: number) {
-  return { d: `M${pt(x0, y0)}Q${pt((x0 + x1) / 2, (y0 + y1) / 2 + sag * 2)} ${pt(x1, y1)}`, at: range(count).map((i) => { const t = (i + 0.5) / count; return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + 4 * t * (1 - t) * sag] as const; }) };
-}
-/** A fat leaf centred on (x, y). */
-function leafAt(x: number, y: number, a: number, len: number, wide: number) {
-  const [c, q] = [Math.cos(a), Math.sin(a)];
-  const at = (f: number, k: number) => pt(x + c * f - q * k, y + q * f + c * k);
-  return `M${at(-len / 2, 0)}Q${at(0, wide)} ${at(len / 2, 0)}Q${at(0, -wide)} ${at(-len / 2, 0)}Z`;
-}
 type Draw = (s: Stage) => Scene;
 
 const draw = {
@@ -1020,8 +990,9 @@ const draw = {
   },
 } satisfies Record<string, Draw>;
 
-export type SceneId = keyof typeof draw;
-export const isScene = (id: string): id is SceneId => id in draw;
+const all = { ...faith, ...draw };
+export type SceneId = keyof typeof all;
+export const isScene = (id: string): id is SceneId => id in all;
 
 /** The couple's initials set as a magazine's masthead. */
 export function mast(s: Stage, c: string) {
@@ -1034,7 +1005,21 @@ export function mast(s: Stage, c: string) {
   s.fill(d, "#1D1A16");
 }
 
+export const shiftShapes = (shapes: Shape[], hue: number) => shapes.map((s): Shape => ({
+  ...s, fill: s.fill && shift(s.fill, hue), stroke: s.stroke && shift(s.stroke, hue),
+  g: s.g && { ...s.g, stops: s.g.stops.map(([o, c]) => [o, shift(c, hue)]) },
+}));
+
 const EMPTY: SceneInfo = { g: "", b: "", day: "", month: "", year: "", city: "", headline: "" };
 export function drawScene(id: SceneId, w: number, h: number, info: SceneInfo = EMPTY): Scene {
-  return draw[id](new Stage(w, h, info));
+  const scene = all[id](new Stage(w, h, info));
+  const { hue } = info;
+  if (!hue) return scene;
+  // Recolour once per drawing, so motifs that repeat stay shared.
+  const done = new Map<Shape[], Shape[]>();
+  for (const g of scene.groups) {
+    if (!done.has(g.shapes)) done.set(g.shapes, shiftShapes(g.shapes, hue));
+    g.shapes = done.get(g.shapes)!;
+  }
+  return scene;
 }

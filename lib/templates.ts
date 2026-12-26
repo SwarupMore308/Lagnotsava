@@ -3,12 +3,17 @@ import { buildDesigns } from "./designs";
 import type { EffectId } from "./effects";
 import type { OutlineId } from "./art/frames";
 import type { TuneId } from "./music";
+import { settle, shift } from "./color";
 import type { InvitationData, OpeningId, TemplateId } from "./schema";
 
 export const TAGS = [
   { id: "modern", label: "Modern" }, { id: "royal", label: "Royal" }, { id: "floral", label: "Floral" }, { id: "craft", label: "Indian crafts" },
   { id: "destination", label: "Destination" }, { id: "minimal", label: "Minimal" }, { id: "playful", label: "Playful" },
+  { id: "hindu", label: "Hindu", faith: true }, { id: "muslim", label: "Muslim", faith: true }, { id: "sikh", label: "Sikh", faith: true }, { id: "christian", label: "Christian", faith: true }, { id: "jain", label: "Jain", faith: true },
+  { id: "buddhist", label: "Buddhist", faith: true }, { id: "jewish", label: "Jewish", faith: true }, { id: "parsi", label: "Parsi", faith: true }, { id: "interfaith", label: "Interfaith", faith: true },
 ] as const;
+/** Designs whose picture carries a faith's own symbol, which the couple can leave out. */
+export const HAS_SYMBOL: readonly string[] = ["templebells", "kalash", "minaret", "noorgeometry", "goldenwater", "kesri", "whitechapel", "candlelit", "marbletemple", "auspicious", "stupadawn", "bodhitree", "chuppah", "pomegranate"];
 export type Tag = (typeof TAGS)[number]["id"];
 
 export type Template = {
@@ -41,7 +46,11 @@ export type Template = {
   align?: "left";
   caps?: boolean;
   plate?: "glass";
-  join?: "&" | "and";
+  join?: "&" | "and" | "weds";
+  /** Colour turn chosen by the couple, in degrees. */
+  hue?: number;
+  /** Small drawings through the page. */
+  bare?: boolean;
   /** CSS text-shadow for the names. */
   shadow?: string;
   /** Starting choices when a couple picks this design. */
@@ -89,7 +98,7 @@ const CLASSICS: Record<Exclude<TemplateId, SceneId>, Template> = {
   },
   traditional: {
     id: "traditional",
-    tags: ["craft"],
+    tags: ["craft", "hindu"],
     name: "Traditional Hindu Wedding",
     palette: "Red and gold",
     description: "Marigold toran over the doorway, lit diyas and a Ganesh blessing at the top, like the printed card at home.",
@@ -111,7 +120,7 @@ const CLASSICS: Record<Exclude<TemplateId, SceneId>, Template> = {
   },
   temple: {
     id: "temple",
-    tags: ["craft", "royal"],
+    tags: ["hindu", "craft", "royal"],
     name: "South Indian Temple",
     palette: "Banana leaf green and brass",
     description: "Banana leaves over the doorway, a kolam at the threshold and the warm shine of temple brass.",
@@ -122,7 +131,7 @@ const CLASSICS: Record<Exclude<TemplateId, SceneId>, Template> = {
   },
   phulkari: {
     id: "phulkari",
-    tags: ["craft", "playful"],
+    tags: ["sikh", "craft", "playful"],
     name: "Punjabi Phulkari",
     palette: "Magenta, orange and mustard",
     description: "Bold phulkari embroidery stitched along every edge. Loud, happy and ready for the dhol.",
@@ -133,7 +142,7 @@ const CLASSICS: Record<Exclude<TemplateId, SceneId>, Template> = {
   },
   nikah: {
     id: "nikah",
-    tags: ["royal"],
+    tags: ["muslim", "royal"],
     name: "Emerald Nikah",
     palette: "Emerald, pearl and gold",
     description: "Eight-pointed star lattice, a pointed arch and hanging lanterns, with Bismillah above the names.",
@@ -175,9 +184,39 @@ export function templateVars(t: Template): React.CSSProperties {
   return {
     "--bg": c.bg, "--alt": c.alt, "--ink": c.ink, "--soft": c.soft, "--accent": c.accent, "--on-accent": c.onAccent,
     "--line": c.line, "--panel": c.panel, "--title": c.title,
-    ...(t.skin ? { "--round": t.skin.round } : {}),
+    "--round": t.skin?.round ?? "1rem",
     "--display": t.fonts.display, "--body": t.fonts.body, "--ds": t.fonts.scale,
   } as React.CSSProperties;
+}
+
+/** Lettering a couple can swap in. All of these are already loaded for some design. */
+export const LETTERING = {
+  rozha: { label: "Bold serif", display: "Rozha One", scale: 0.95 }, playfair: { label: "Classic", display: "Playfair Display", scale: 0.95 },
+  cinzel: { label: "Carved", display: "Cinzel", scale: 0.8 }, forum: { label: "Light serif", display: "Forum", scale: 1.12 },
+  vibes: { label: "Flowing script", display: "Great Vibes", scale: 1.28 }, parisienne: { label: "Soft script", display: "Parisienne", scale: 1.24 },
+  caveat: { label: "Handwritten", display: "Caveat", scale: 1.3 }, lobster: { label: "Festive", display: "Lobster Two", scale: 1.05 },
+  josefin: { label: "Clean", display: "Josefin Sans", scale: 1.08 }, abril: { label: "Poster", display: "Abril Fatface", scale: 0.92 }, yatra: { label: "Indian", display: "Yatra One", scale: 0.94 },
+} as const;
+export const HUES = [0, 45, 90, 135, 180, 225, 270, 315] as const;
+
+/** The design as this couple has adjusted it. Page, cards and video all start from here. */
+export function designOf(d: InvitationData): Template {
+  const base = TEMPLATES[d.template];
+  const c = d.custom;
+  const t: Template = { ...base };
+  if (c.frame) t.frame = c.frame as Template["frame"];
+  if (c.events) t.events = c.events as Template["events"];
+  if (c.join) t.join = c.join;
+  if (c.lettering) { const l = LETTERING[c.lettering as keyof typeof LETTERING]; t.fonts = { ...t.fonts, display: `"${l.display}", "Yatra One", "Mukta", "Amiri", serif`, scale: l.scale }; }
+  t.bare = !c.drawings;
+  if (c.hue && base.scene) {
+    const turn = <T extends Record<string, string>>(o: T) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, shift(v, c.hue)])) as T;
+    t.hue = c.hue;
+    t.colors = settle(turn(t.colors));
+    if (t.on) t.on = turn(t.on);
+    t.shadow = t.shadow?.replace(/#[0-9A-Fa-f]{3,8}/g, (v) => shift(v, c.hue));
+  }
+  return t;
 }
 
 /** The line above the names, or nothing if the couple turned it off. */
