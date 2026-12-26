@@ -199,6 +199,9 @@ export const LETTERING = {
 } as const;
 export const HUES = [0, 45, 90, 135, 180, 225, 270, 315] as const;
 
+/** No changes to the design. */
+export const plainCustom = (): InvitationData["custom"] => ({ hue: 0, lettering: "", frame: "", events: "", join: "", symbol: true, drawings: true, still: false });
+
 /** The design as this couple has adjusted it. Page, cards and video all start from here. */
 export function designOf(d: InvitationData): Template {
   const base = TEMPLATES[d.template];

@@ -1,6 +1,6 @@
 # Lagnotsava
 
-*Every wedding is a festival.* The name, its Devanagari spelling and the tagline live in `lib/brand.ts`; the logo is in `components/Brand.tsx` and `app/icon.svg`.
+*Every Love Story Deserves a Beautiful Beginning.* The name, its Devanagari spelling and the tagline live in `lib/brand.ts`; the logo is `components/brand/Logo.tsx`.
 
 A digital wedding invitation maker. A couple fills in an eight-step form and gets a wedding website, four card sizes, a video, a QR code, personal links for each guest and a list of replies.
 
@@ -88,6 +88,14 @@ Run this in the Supabase SQL Editor now and then:
     delete from public.invitations where published is null and updated_at < now() - interval '60 days';
 
 Photos from those drafts stay in the bucket, in folders named after the invitation id, until you delete them there.
+
+## Brand
+
+- `app/globals.css` holds the colours, type and shared pieces (`.btn`, `.chip`, `.panel`, `.field`, `.title`). Change a token there and every page follows. Invitations keep their own colours, from `lib/designs.ts`.
+- `components/brand/` has the logo, bell, flourish and arch. `components/site/` has the header, footer and slim bar.
+- `public/brand/logo.svg` is a vector tracing of the brand kit's master logo in the kit's maroon and gold. Its lettering takes the text colour around it. If a designer supplies a new vector, keep the same symbol names: `emblem`, `horizontal`, `stacked`, `ornament`, `bell`.
+- `public/designs/<id>.webp` are pictures of each design for the public pages. If you change a design, delete its picture and the page draws the card live until you add a new one.
+- `public/brand/film.mp4` is a sample made with the site's own video maker.
 
 ## Designs
 

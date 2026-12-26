@@ -1,26 +1,28 @@
-import { TEMPLATE_LIST } from "@/lib/templates";
-import { Brand } from "@/components/Brand";
-import { Designs, Haveli, SamplePhone } from "@/components/landing/Windows";
+import { Bell, Ornament } from "@/components/brand/Logo";
+import { Mandap, MandapShape } from "@/components/brand/Mandap";
+import { DesignPicture } from "@/components/landing/DesignCard";
+import { Showcase } from "@/components/landing/Showcase";
+import { Studio } from "@/components/landing/Studio";
+import { Website } from "@/components/landing/Website";
+import { Footer } from "@/components/site/Footer";
+import { Header } from "@/components/site/Header";
 import { BRAND } from "@/lib/brand";
+import { TAGS, TEMPLATE_LIST } from "@/lib/templates";
 import Link from "next/link";
 import "./landing.css";
 
 const STEPS = [
   ["Tell us about the wedding", "Names, families, events and venues, one short page at a time. Your progress saves as you type."],
-  ["Add your photos", "Choose them straight from your phone. Crop each one to fit, and we resize them so the page opens quickly."],
-  ["Pick a design", `See all ${TEMPLATE_LIST.length} with your own names on them. Then choose the music, the opening scene and what drifts through the air.`],
+  ["Add your photos", "Choose them straight from your phone and crop each one to fit. You can also add them later."],
+  ["Pick a design", "See every design with your own names on it. Then choose the music and the opening scene."],
   ["Share one link", "Send it on WhatsApp, print the QR code, or post the card and video."],
 ];
 const FEATURES = [
-  ["Every event, clearly laid out", "Haldi to reception, in order, each with its own time, venue and directions."],
-  ["Replies in one list", "Guests answer on the page. You see the head count and can download it for the caterer."],
   ["Cards in four sizes", "For stories, posts, big screens and print, drawn to match your website."],
-  ["Music from any film industry", "Search Hindi, Marathi, Tamil, Punjabi and more, use one of seven original tunes, or upload your own."],
   ["An opening worth tapping", "Palace doors, a sealed envelope, velvet curtains, a royal scroll or a lamp that lights the page."],
+  ["Music from any film industry", "Search Hindi, Marathi, Tamil, Punjabi and more, use one of our original tunes, or upload your own."],
   ["Every guest by name", "Send each family a link that greets them, then share their blessings on the page."],
-  ["A video with music", "Your names, photos and events as a short vertical film."],
-  ["It scrolls by itself", "The page glides from section to section after it opens, and stops the moment a guest touches it."],
-  ["A live countdown", "It runs to the exact minute, wherever your guests are, then turns into a thank-you."],
+  ["English, Hindi or Marathi", "Headings, dates and buttons switch language. Names stay exactly as you type them."],
   ["Change it any time", "Venue moved? Edit it, publish, and the link you already sent shows the new details."],
 ];
 const FAQ = [
@@ -34,94 +36,107 @@ const FAQ = [
   ["Can I delete everything afterwards?", "Yes. Deleting from your private page removes the invitation, the photos and all replies."],
 ];
 
+const faiths = TAGS.filter((t) => "faith" in t);
+
 export default function Home() {
   return (
     <>
-      <header className="bg-blush">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-          <Brand className="text-[1.35rem] text-maroon sm:text-[1.7rem]" />
-          <nav className="flex items-center gap-6" aria-label="Main">
-            <a href="#designs" className="hidden hover:underline sm:block">Designs</a>
-            <a href="#samples" className="hidden hover:underline sm:block">Samples</a>
-            <a href="#questions" className="hidden hover:underline sm:block">Questions</a>
-            <Link href="/create" className="btn">Create</Link>
-          </nav>
-        </div>
-      </header>
+      <Header />
+      <MandapShape />
       <main>
-        <section className="overflow-hidden bg-blush pt-6 sm:pt-8">
-          <div className="mx-auto grid max-w-6xl items-end gap-6 px-5 lg:grid-cols-[2fr_1fr] lg:gap-14">
-            <h1 className="font-display text-[clamp(2.7rem,5.6vw,4.3rem)] leading-[1.02] text-balance text-maroon">Your Love Story Deserves a Beautiful Invitation.</h1>
-            <div className="lg:pb-3">
-              <p className="max-w-md text-xl leading-relaxed">Fill in a few details and get a wedding website, a printable card, a video and a link to send everyone you love.</p>
-              <Link href="/create" className="btn btn-main mt-6 min-h-13 px-7 text-lg">Create Your Wedding Invitation</Link>
+        <section className="motif relative overflow-hidden bg-maroon text-ivory [&_:focus-visible]:outline-ivory">
+          <div className="wrap grid items-end gap-x-14 gap-y-10 pt-12 sm:pt-16 lg:grid-cols-[1fr_1.12fr] lg:pt-14">
+            <div className="lg:self-center lg:py-14">
+              <h1 className="font-display text-[clamp(2.55rem,5vw,4.1rem)] leading-[1.06] font-medium tracking-[-.015em] text-balance">{BRAND.tagline}</h1>
+              <p className="mt-6 max-w-lg text-lg leading-relaxed text-blush">Design an Indian wedding invitation that feels like the two of you: a wedding website, matching cards and a video, sent to everyone with one link.</p>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <Link href="/create" className="btn btn-light btn-big max-sm:w-full">Create Your Invitation</Link>
+                <Link href="/designs" className="btn btn-ghost btn-big max-sm:w-full">Explore Designs</Link>
+              </div>
+              <p className="mt-6 text-blush-deep">Free, with no account and no watermark.</p>
+            </div>
+            <div className="relative mx-auto flex w-full max-w-xl flex-col justify-end self-stretch lg:max-w-none lg:pt-24">
+              <span className="hero-bell left-[12%] max-lg:hidden [--drop:5.5rem]"><Bell className="w-full" /></span>
+              <span className="hero-bell right-[12%] max-lg:hidden [--drop:5.5rem]"><Bell className="w-full" /></span>
+              <div className="hero-windows -mb-14 lg:-mb-20">
+                <Mandap><DesignPicture id="stupadawn" eager className="h-full w-full object-cover" /></Mandap>
+                <Mandap><DesignPicture id="kalash" eager className="h-full w-full object-cover" /></Mandap>
+                <Mandap><DesignPicture id="minaret" eager className="h-full w-full object-cover" /></Mandap>
+              </div>
             </div>
           </div>
-          <Haveli />
         </section>
 
-        <section className="mx-auto max-w-6xl px-5 py-24">
-          <h2 className="font-display text-4xl text-maroon sm:text-5xl">How it works</h2>
-          <ol className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map(([t, d], i) => (
-              <li key={t} className="border-t-2 border-maroon pt-4">
-                <span className="font-display text-3xl text-gold-ink" aria-hidden="true">{i + 1}</span>
-                <h3 className="mt-2 text-xl font-semibold">{t}</h3>
-                <p className="mt-2">{d}</p>
-              </li>
-            ))}
-          </ol>
+        <section id="designs" className="wrap py-20 sm:py-28">
+          <Ornament />
+          <h2 className="title mt-5">{TEMPLATE_LIST.length} designs, each for a different kind of wedding</h2>
+          <p className="lead mt-4">Temple bells and marigolds, quiet marble, neon and newsprint. Each has its own artwork, lettering, opening scene and music.</p>
+          <Showcase />
+          <div className="mt-14 flex flex-wrap items-center gap-x-10 gap-y-6 border-t border-line pt-8">
+            <Link href="/designs" className="btn btn-main btn-big">See all {TEMPLATE_LIST.length} designs</Link>
+            <p className="max-w-2xl flex-1 basis-80">Designs for {faiths.map((t, i) => <span key={t.id}>{i > 0 && (i === faiths.length - 1 ? " and " : ", ")}<Link className="text-link" href={`/designs?for=${t.id}`}>{t.label}</Link></span>)} weddings.</p>
+          </div>
         </section>
 
-        <section id="designs" className="mx-auto max-w-6xl px-5 pb-24">
-          <h2 className="font-display text-4xl text-maroon sm:text-5xl">{TEMPLATE_LIST.length} designs, {TEMPLATE_LIST.length} different weddings</h2>
-          <Designs />
+        <section id="website" className="bg-blush py-20 sm:py-28"><div className="wrap"><Website /></div></section>
+
+        <section id="video" className="motif bg-maroon-deep py-20 text-ivory sm:py-28 [&_:focus-visible]:outline-ivory">
+          <div className="wrap grid items-center gap-12 md:grid-cols-[auto_1fr] md:gap-20">
+            <video className="mx-auto aspect-[9/16] w-64 rounded-xl border border-gold sm:w-72" controls playsInline preload="none" poster="/brand/film-poster.webp" src="/brand/film.mp4" aria-label="Sample invitation video for Rahul and Priya, 31 seconds, with music" />
+            <div>
+              <h2 className="title text-ivory!">An invitation video, made from the same details</h2>
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-blush">Your names, photos, events and venue become a short vertical film with music, sized for WhatsApp and Instagram. It&apos;s made in your browser in about a minute, and it&apos;s yours to download.</p>
+              <p className="mt-6 max-w-xl font-editorial text-2xl leading-snug text-gold-light italic">This one was made here, exactly as yours will be.</p>
+            </div>
+          </div>
         </section>
 
-        <section id="samples" className="bg-blush py-24"><div className="mx-auto max-w-5xl px-5"><SamplePhone /></div></section>
+        <section id="customise" className="wrap py-20 sm:py-28"><Studio /></section>
 
-        <section className="mx-auto max-w-6xl px-5 py-24">
-          <h2 className="max-w-2xl font-display text-4xl text-maroon sm:text-5xl">What your guests and you get</h2>
-          <dl className="mt-10 grid gap-x-14 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map(([t, d]) => <div key={t}><dt className="text-xl font-semibold">{t}</dt><dd className="mt-1.5">{d}</dd></div>)}
+        <section id="how" className="bg-sage-pale py-20 sm:py-28">
+          <div className="wrap">
+            <h2 className="title">How it works</h2>
+            <ol className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {STEPS.map(([t, d], i) => (
+                <li key={t}><span className="font-display text-5xl text-gold-ink" aria-hidden="true">{i + 1}</span><h3 className="mt-3 font-display text-xl font-medium text-maroon">{t}</h3><p className="mt-2">{d}</p></li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="wrap py-20 sm:py-28">
+          <Ornament />
+          <h2 className="title mt-5 max-w-2xl">Everything the invitation has to do, done beautifully</h2>
+          <dl className="mt-12 grid gap-x-14 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map(([t, d]) => <div key={t}><dt className="font-display text-xl font-medium text-maroon">{t}</dt><dd className="mt-2">{d}</dd></div>)}
           </dl>
         </section>
 
-        <section id="pricing" className="bg-maroon py-20 text-ivory">
-          <div className="mx-auto grid max-w-5xl items-center gap-8 px-5 md:grid-cols-[auto_1fr] md:gap-16">
-            <p className="font-display text-7xl text-[#ebc77e] sm:text-8xl">Free</p>
+        <section id="questions" className="border-t border-line py-20 sm:py-28">
+          <div className="wrap grid gap-10 lg:grid-cols-[1fr_2fr]">
+            <h2 className="title">Questions</h2>
             <div>
-              <h2 className="text-2xl font-semibold">Everything is included, for every wedding</h2>
-              <p className="mt-2 max-w-xl text-lg">All {TEMPLATE_LIST.length} designs, 40 photos, unlimited replies, cards, video and QR code. No watermark and no card details.</p>
-              <Link href="/create" className="btn mt-6 border-ivory bg-ivory text-maroon hover:bg-blush focus-visible:outline-ivory">Create your invitation</Link>
+              {FAQ.map(([q, a]) => (
+                <details key={q} className="faq border-b border-line">
+                  <summary className="flex min-h-16 cursor-pointer items-center justify-between gap-6 py-4 font-display text-xl font-medium text-maroon">{q}</summary>
+                  <p className="max-w-prose pb-6">{a}</p>
+                </details>
+              ))}
             </div>
           </div>
         </section>
 
-        <section id="questions" className="mx-auto max-w-3xl px-5 py-24">
-          <h2 className="font-display text-4xl text-maroon sm:text-5xl">Questions</h2>
-          <div className="mt-8">
-            {FAQ.map(([q, a]) => (
-              <details key={q} className="faq border-b border-blush-deep">
-                <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 py-3 text-xl font-semibold">{q}</summary>
-                <p className="max-w-prose pb-5">{a}</p>
-              </details>
-            ))}
+        <section id="pricing" className="bg-blush-deep py-20 sm:py-24">
+          <div className="wrap grid items-center gap-8 md:grid-cols-[1fr_auto] md:gap-16">
+            <div>
+              <h2 className="title">Everything is included, and it&apos;s free</h2>
+              <p className="mt-4 max-w-xl text-lg">All {TEMPLATE_LIST.length} designs, 40 photos, unlimited replies, cards, video and QR code. No watermark and no card details.</p>
+            </div>
+            <Link href="/create" className="btn btn-main btn-big justify-self-start">Create Your Invitation</Link>
           </div>
         </section>
       </main>
-      <footer className="bg-maroon-deep text-ivory">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-10">
-          <div>
-            <Brand className="text-3xl" />
-            <p className="mt-4 font-display text-2xl text-[#ebc77e]" lang="mr">{BRAND.devanagari}</p>
-            <p className="mt-1 text-blush-deep">{BRAND.tagline}</p>
-          </div>
-          <nav className="flex flex-wrap gap-6" aria-label="Footer">
-            <a href="#designs" className="hover:underline">Designs</a><a href="#samples" className="hover:underline">Samples</a><a href="#pricing" className="hover:underline">Pricing</a><a href="#questions" className="hover:underline">Questions</a><Link href="/create" className="hover:underline">Create</Link><Link href="/privacy" className="hover:underline">Privacy</Link>
-          </nav>
-        </div>
-      </footer>
+      <Footer />
     </>
   );
 }

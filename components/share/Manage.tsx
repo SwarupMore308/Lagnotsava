@@ -1,6 +1,6 @@
 "use client";
 
-import { Brand } from "@/components/Brand";
+import { Bar } from "@/components/site/Bar";
 import { api, download, findKey, manageUrl, type Session } from "@/lib/client";
 import { brideShort, formatDate, groomShort } from "@/lib/format";
 import { WORDS } from "@/lib/i18n";
@@ -31,10 +31,8 @@ export function Manage({ id }: { id: string }) {
 
   return (
     <div className="min-h-svh bg-ivory">
-      <header className="bg-maroon text-ivory">
-        <div className="mx-auto flex min-h-14 max-w-5xl items-center px-4"><Brand /></div>
-      </header>
-      {error && <p className="mx-auto max-w-lg p-10 text-center" role="alert">{error}</p>}
+      <Bar />
+      {error && <p className="mx-auto max-w-lg p-12 text-center text-lg" role="alert">{error}</p>}
       {!error && !state && <p className="p-10 text-center text-soft">Opening your invitation</p>}
       {state && (state.row.published && state.row.slug
         ? <Dashboard session={state.session} slug={state.row.slug} d={state.row.published} />
@@ -65,17 +63,17 @@ function Dashboard({ session, slug, d }: { session: Session; slug: string; d: In
     : `${WORDS[d.language].message(groomShort(d), brideShort(d))}\n${formatDate(d.details.date, d.language)}, ${d.details.venue}, ${d.details.city}\n${url}`;
   const canShare = typeof navigator !== "undefined" && !!navigator.share;
   return (
-    <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-16 px-4 py-10">
-      <section>
-        <h1 className="font-display text-4xl text-maroon sm:text-5xl">Your invitation is ready</h1>
-        <p className="mt-6 text-lg"><a href={url} target="_blank" className="font-semibold break-all text-maroon underline underline-offset-4">{url.replace(/^https?:\/\//, "")}</a></p>
+    <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 px-5 pt-12 pb-20">
+      <section className="mb-4">
+        <h1 className="title">Your invitation is ready</h1>
+        <p className="mt-6 text-lg"><a href={url} target="_blank" className="font-semibold break-all text-link">{url.replace(/^https?:\/\//, "")}</a></p>
         <div className="mt-5 flex flex-wrap gap-2">
           <a className="btn btn-main" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
           <CopyButton text={url} label="Copy link" />
           {canShare && <button type="button" className="btn" onClick={() => navigator.share({ title: `${names}'s wedding`, text: text.replace(`\n${url}`, ""), url }).catch(() => {})}><Share2 size={18} aria-hidden="true" /> More ways to share</button>}
           <a className="btn" href={url} target="_blank"><ExternalLink size={18} aria-hidden="true" /> Open</a>
         </div>
-        <div className="mt-8 rounded border-l-4 border-gold bg-blush p-5">
+        <div className="mt-8 rounded-lg border border-gold bg-blush p-5 sm:p-6">
           <p className="font-semibold">Save your private edit link</p>
           <p className="mt-1 max-w-prose">It&apos;s the only way to edit the invitation or read replies from another phone or computer. Anyone who has it can do the same, so don&apos;t send it to guests.</p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -84,6 +82,9 @@ function Dashboard({ session, slug, d }: { session: Session; slug: string; d: In
           </div>
         </div>
       </section>
+      <nav aria-label="On this page" className="sticky top-0 z-10 -mx-5 overflow-x-auto border-b border-line bg-ivory px-5">
+        <ul className="flex gap-6">{SECTIONS.map(([id, label]) => <li key={id}><a href={`#${id}`} className="inline-flex min-h-12 items-center whitespace-nowrap hover:text-maroon hover:underline hover:underline-offset-4">{label}</a></li>)}</ul>
+      </nav>
       <Personal url={url} text={text} dear={WORDS[d.language].dear} />
       <Cards d={d} slug={slug} />
       <Video d={d} slug={slug} />
@@ -94,7 +95,9 @@ function Dashboard({ session, slug, d }: { session: Session; slug: string; d: In
   );
 }
 
-const h2 = "font-display text-3xl text-maroon";
+const h2 = "subtitle";
+const panel = "panel scroll-mt-16 p-5 sm:p-8";
+const SECTIONS = [["guests", "Guests by name"], ["cards", "Cards"], ["film", "Video"], ["qr", "QR code"], ["replies", "Replies"]] as const;
 
 /** Phones can hand the file straight to Instagram or WhatsApp. */
 async function shareFile(blob: Blob, name: string) {
@@ -113,12 +116,12 @@ function Personal({ url, text, dear }: { url: string; text: string; dear: string
   const link = (n: string) => `${url}?to=${encodeURIComponent(n)}`;
   const message = (n: string) => `${dear} ${n},\n${text.replace(url, link(n))}`;
   return (
-    <section>
+    <section id="guests" className={panel}>
       <h2 className={h2}>Invite people by name</h2>
       <p className="mt-2 max-w-prose">Type each guest or family on its own line. Each gets a link that opens with their name on it, ready to send on WhatsApp.</p>
       <label className="field mt-4 max-w-md"><span>Guest names</span><textarea className="input" rows={4} value={names} onChange={(e) => setNames(e.target.value)} placeholder={"Kale family\nMeena aunty"} /></label>
       {list.length > 0 && (
-        <ul className="mt-4 max-h-96 divide-y divide-blush-deep overflow-y-auto border-y border-blush-deep">
+        <ul className="mt-4 max-h-96 divide-y divide-line overflow-y-auto border-y border-line">
           {list.map((n) => (
             <li key={n} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span className="min-w-0 truncate font-semibold">{n}</span>
@@ -154,9 +157,9 @@ function Cards({ d, slug }: { d: InvitationData; slug: string }) {
     setBusy("");
   };
   return (
-    <section>
+    <section id="cards" className={panel}>
       <h2 className={h2}>Invitation cards</h2>
-      {hasPhoto && <label className="mt-3 inline-flex items-center gap-3"><input type="checkbox" className="h-5 w-5 accent-maroon" checked={withPhoto} onChange={(e) => setWithPhoto(e.target.checked)} /> Include our photo</label>}
+      {hasPhoto && <label className="mt-3 inline-flex items-center gap-3"><input type="checkbox" className="h-5 w-5" checked={withPhoto} onChange={(e) => setWithPhoto(e.target.checked)} /> Include our photo</label>}
       {error && <p className="err" role="alert">{error}</p>}
       <ul className="mt-6 grid grid-cols-2 items-end gap-x-6 gap-y-10 md:grid-cols-4">
         {CARD_FORMATS.map((f) => (
@@ -201,7 +204,7 @@ function Video({ d, slug }: { d: InvitationData; slug: string }) {
   };
 
   return (
-    <section>
+    <section id="film" className={panel}>
       <h2 className={h2}>Video invitation</h2>
       <div className="mt-6 grid items-start gap-8 sm:grid-cols-[15rem_1fr]">
         <div className="w-60 max-w-full">
@@ -213,7 +216,7 @@ function Video({ d, slug }: { d: InvitationData; slug: string }) {
           <p className="max-w-prose">A vertical video with your names, photos, events and venue, sized for WhatsApp and Instagram. It is made on this device while you watch, which takes under a minute. Keep this tab open.</p>
           {!type && <p className="err">This browser can&apos;t make videos. Open this page in Chrome, Edge or Safari on a computer.</p>}
           {(result ? !result.safe : type && !type.safe) && <p className="hint mt-3 max-w-prose">This browser saves video in a format that WhatsApp, Instagram and iPhones may refuse. For one that plays everywhere, use the latest Chrome or Edge on Windows or Mac, or Safari{music ? ", or try without music" : ""}.</p>}
-          <label className="mt-4 flex items-center gap-3"><input type="checkbox" className="h-5 w-5 accent-maroon" checked={music} disabled={progress !== null} onChange={(e) => setMusic(e.target.checked)} /> {d.music.kind === "upload" ? "Add your song" : "Add music"}</label>
+          <label className="mt-4 flex items-center gap-3"><input type="checkbox" className="h-5 w-5" checked={music} disabled={progress !== null} onChange={(e) => setMusic(e.target.checked)} /> {d.music.kind === "upload" ? "Add your song" : "Add music"}</label>
           {d.music.kind === "youtube" && <p className="hint mt-1 max-w-prose">The YouTube song plays on your invitation page only. The video uses our own tune instead.</p>}
           <div className="mt-4 flex flex-wrap gap-2">
             {progress === null
@@ -222,7 +225,7 @@ function Video({ d, slug }: { d: InvitationData; slug: string }) {
             {result && <button type="button" className="btn btn-main" onClick={() => download(result.blob, `${slug}.${result.ext}`)}><Download size={18} aria-hidden="true" /> Download video</button>}
             {result && canShareFiles() && <button type="button" className="btn" onClick={() => shareFile(result.blob, `${slug}.${result.ext}`)}><Share2 size={18} aria-hidden="true" /> Share</button>}
           </div>
-          <div className="mt-6 max-w-prose border-t border-blush-deep pt-4">
+          <div className="mt-6 max-w-prose border-t border-line pt-4">
             <p className="font-semibold">Want a trending song on Instagram?</p>
             <p className="mt-1">Make the video without music, start a Reel with it, and add the song from Instagram&apos;s own music library. A personal account sees the widest choice; business accounts see fewer songs.</p>
           </div>
@@ -236,13 +239,13 @@ function Video({ d, slug }: { d: InvitationData; slug: string }) {
 
 function Qr({ url, slug }: { url: string; slug: string }) {
   const [src, setSrc] = useState("");
-  useEffect(() => { QRCode.toDataURL(url, { width: 1200, margin: 3, errorCorrectionLevel: "M", color: { dark: "#4a0a1c", light: "#ffffff" } }).then(setSrc); }, [url]);
+  useEffect(() => { QRCode.toDataURL(url, { width: 1200, margin: 3, errorCorrectionLevel: "M", color: { dark: "#4f1f2c", light: "#ffffff" } }).then(setSrc); }, [url]);
   return (
-    <section>
+    <section id="qr" className={panel}>
       <h2 className={h2}>QR code</h2>
       <div className="mt-6 flex flex-wrap items-center gap-8">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {src && <img src={src} alt="QR code that opens the invitation" className="w-44 border border-blush-deep" />}
+        {src && <img src={src} alt="QR code that opens the invitation" className="w-44 border border-line" />}
         <div>
           <p className="max-w-sm">Print it on paper cards so guests can open the invitation with their phone camera.</p>
           <a className="btn mt-4" href={src || undefined} download={`${slug}-qr.png`}><Download size={18} aria-hidden="true" /> Download QR code</a>
@@ -282,7 +285,7 @@ function Replies({ session, slug }: { session: Session; slug: string }) {
   const guests = (a: Rsvp["attending"]) => (list ?? []).filter((r) => r.attending === a).reduce((n, r) => n + r.guests, 0);
 
   return (
-    <section>
+    <section id="replies" className={panel}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className={h2}>Guest replies</h2>
         <div className="flex gap-2">
@@ -297,9 +300,9 @@ function Replies({ session, slug }: { session: Session; slug: string }) {
           <p className="mt-4 text-lg"><strong>{guests("yes")}</strong> guests coming, <strong>{guests("maybe")}</strong> maybe, <strong>{list.filter((r) => r.attending === "no").length}</strong> can&apos;t attend</p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[34rem] text-left">
-              <thead><tr className="border-b-2 border-maroon">{["Name", "Reply", "Guests", "Phone", "Received"].map((x) => <th key={x} className="py-2 pr-4 font-semibold">{x}</th>)}</tr></thead>
+              <thead><tr className="border-b border-maroon">{["Name", "Reply", "Guests", "Phone", "Received"].map((x) => <th key={x} className="py-2 pr-4 font-semibold">{x}</th>)}</tr></thead>
               <tbody>{list.map((r) => (
-                <tr key={r.id} className="border-b border-blush-deep"><td className="py-2.5 pr-4">{r.name}</td><td className="pr-4">{ANSWER[r.attending]}</td><td className="pr-4 tabular-nums">{r.guests}</td><td className="pr-4">{r.phone || "Not given"}</td><td>{new Date(r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</td></tr>
+                <tr key={r.id} className="border-b border-line"><td className="py-2.5 pr-4">{r.name}</td><td className="pr-4">{ANSWER[r.attending]}</td><td className="pr-4 tabular-nums">{r.guests}</td><td className="pr-4">{r.phone || "Not given"}</td><td>{new Date(r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</td></tr>
               ))}</tbody>
             </table>
           </div>
@@ -307,9 +310,9 @@ function Replies({ session, slug }: { session: Session; slug: string }) {
             <div className="mt-10">
               <h3 className="text-xl font-semibold">Blessings and messages</h3>
               <p className="hint">Tick the ones you&apos;d like on the invitation. Guests see the name and the message.</p>
-              <ul className="mt-3 divide-y divide-blush-deep border-y border-blush-deep">
+              <ul className="mt-3 divide-y divide-line border-y border-line">
                 {list.filter((r) => r.message).map((r) => (
-                  <li key={r.id}><label className="flex items-start gap-3 py-3"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-maroon" checked={r.approved} onChange={(e) => approve(r.id, e.target.checked)} /><span className="min-w-0 break-words whitespace-pre-line">{r.message}<br /><span className="hint">{r.name}</span></span></label></li>
+                  <li key={r.id}><label className="flex items-start gap-3 py-3"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={r.approved} onChange={(e) => approve(r.id, e.target.checked)} /><span className="min-w-0 break-words whitespace-pre-line">{r.message}<br /><span className="hint">{r.name}</span></span></label></li>
                 ))}
               </ul>
             </div>
@@ -333,7 +336,7 @@ function Remove({ session }: { session: Session }) {
     }
   };
   return (
-    <section className="border-t border-blush-deep pt-8">
+    <section className="mt-6 px-1">
       <button type="button" className="btn" onClick={remove}>Delete invitation</button>
       <p className="hint mt-2">Removes the page, the photos and every reply.</p>
       {error && <p className="err" role="alert">{error}</p>}

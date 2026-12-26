@@ -34,7 +34,7 @@ export function PreviewFrame({ data, device }: { data: InvitationData; device: k
 
   return (
     <div ref={holder} className="w-full min-w-0 overflow-hidden">
-      <div className="mx-auto overflow-hidden rounded border border-blush-deep" style={{ width: size.w * scale, height: size.h * scale }}>
+      <div className="mx-auto overflow-hidden rounded-lg border border-line" style={{ width: size.w * scale, height: size.h * scale }}>
         <iframe ref={frame} src="/preview" title={`Invitation preview, ${device}`} style={{ width: size.w, height: size.h, transform: `scale(${scale})`, transformOrigin: "0 0", border: 0 }} />
       </div>
     </div>
@@ -47,7 +47,7 @@ export function usePreviewDialog() {
   const [data, setData] = useState<InvitationData | null>(null);
   const show = useCallback((d: InvitationData) => { setData(d); ref.current?.showModal(); }, []);
   const dialog = (
-    <dialog ref={ref} aria-label="Design preview" onClose={() => setData(null)} onClick={(e) => e.target === e.currentTarget && ref.current?.close()} className="w-[min(26rem,96vw)] rounded bg-ivory p-3 backdrop:bg-black/60">
+    <dialog ref={ref} aria-label="Design preview" onClose={() => setData(null)} onClick={(e) => e.target === e.currentTarget && ref.current?.close()} className="w-[min(26rem,96vw)] rounded-lg bg-ivory p-3 ">
       <div className="mb-2 flex justify-end"><button type="button" className="icon-btn" onClick={() => ref.current?.close()} aria-label="Close preview"><X /></button></div>
       {data && <PreviewFrame data={data} device="mobile" />}
     </dialog>

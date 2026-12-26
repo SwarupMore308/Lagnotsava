@@ -105,7 +105,7 @@ export function GalleryStep() {
   return (
     <div className="grid gap-8">
       {cropper}
-      <div className={`rounded border-2 border-dashed p-6 text-center transition-colors ${over ? "border-maroon bg-blush" : "border-blush-deep"}`}
+      <div className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${over ? "border-maroon bg-blush" : "border-line"}`}
         onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setOver(true); } }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); setOver(false); add(e.dataTransfer.files); } }}>
@@ -125,7 +125,7 @@ export function GalleryStep() {
       {pending.length > 0 && (
         <ul className="grid gap-3">
           {pending.map((p) => (
-            <li key={p.key} className="flex items-center justify-between gap-4 rounded bg-blush/60 px-4 py-2">
+            <li key={p.key} className="flex items-center justify-between gap-4 rounded-lg bg-blush/60 px-4 py-2">
               <span className="min-w-0 truncate">{p.name}{p.error && <span className="err">{p.error}</span>}</span>
               {p.error
                 ? <button type="button" className="icon-btn" aria-label={`Dismiss ${p.name}`} onClick={() => setPending((x) => x.filter((y) => y.key !== p.key))}><X size={18} /></button>
@@ -140,7 +140,7 @@ export function GalleryStep() {
           <p className="hint">Drag photos or use the arrows to change the order. The first couple or pre-wedding photo becomes the cover.</p>
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             {fields.map((f, i) => (
-              <li key={f.key} draggable className="overflow-hidden rounded border border-blush-deep bg-white"
+              <li key={f.key} draggable className="overflow-hidden panel"
                 onDragStart={() => { dragged.current = i; }}
                 onDragOver={(e) => dragged.current !== null && e.preventDefault()}
                 onDrop={(e) => { if (dragged.current !== null) { e.preventDefault(); e.stopPropagation(); move(dragged.current, i); dragged.current = null; } }}

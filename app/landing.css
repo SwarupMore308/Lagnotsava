@@ -1,17 +1,18 @@
-/* The haveli front in the landing hero. */
-.haveli { position: relative; margin-top: 2.75rem; background: #e2a49f; border-top: 14px solid #c97f7d; }
-.haveli::before { content: ""; position: absolute; inset: 0 0 auto; height: 16px; background: radial-gradient(circle at 16px 0, #c97f7d 14px, transparent 15px) 0 0 / 32px 16px repeat-x; }
-.haveli-toran { position: absolute; inset: 4px 0 auto; z-index: 2; pointer-events: none; }
-.haveli-toran svg { width: 100%; }
-.haveli-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(12.5rem, 60vw); gap: 1.1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 7rem 1.25rem 0; scrollbar-width: none; }
-.haveli-row li { scroll-snap-align: center; }
-.haveli-window { display: block; }
-.haveli-frame { display: block; clip-path: url(#arch); aspect-ratio: 300 / 450; background: #d9b56f; padding: 7px 7px 0; }
-.haveli-glass { display: block; height: 100%; clip-path: url(#arch); overflow: hidden; }
-.haveli-window:hover .haveli-frame, .haveli-window:focus-visible .haveli-frame { background: #6b1230; }
-@media (min-width: 768px) {
-  .haveli-row { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); max-width: 84rem; margin: 0 auto; gap: 1.6rem; padding: clamp(6rem, 10vw, 9rem) 2rem 0; overflow: visible; align-items: end; }
-}
+/* Homepage only. Everything shared lives in globals.css. */
+/* Two windows tucked behind the middle one. */
+.hero-windows { display: flex; justify-content: center; align-items: flex-end; }
+.hero-windows > * { width: 38%; }
+.hero-windows > :nth-child(2) { width: 52%; margin-inline: -6%; z-index: 1; }
+.hero-bell { position: absolute; top: -3.5rem; width: 1.9rem; transform-origin: 50% 0; animation: ring 3.2s ease-in-out .6s 3; }
+.hero-bell::before { content: ""; display: block; width: 1px; height: var(--drop); margin-inline: auto; background: var(--color-gold); }
+@keyframes ring { 0%, 100% { rotate: 0deg; } 20% { rotate: 5deg; } 45% { rotate: -4deg; } 70% { rotate: 2deg; } }
+
+.rail { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: min(62vw, 15rem); gap: 1rem; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: -1.25rem; padding: .25rem 1.25rem 1rem; scrollbar-width: thin; scrollbar-color: var(--color-gold) transparent; }
+.rail > li { scroll-snap-align: center; }
+@media (min-width: 768px) { .rail { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); gap: 2.75rem 1.5rem; overflow: visible; margin: 2.5rem 0 0; padding: 0; } }
+
+.faq summary { list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: ""; flex: none; width: .7rem; height: .7rem; border: solid var(--color-maroon); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .2s; }
+.faq summary::after { content: ""; flex: none; width: .6rem; height: .6rem; border: solid var(--color-gold-ink); border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate .2s; }
 .faq[open] summary::after { rotate: 225deg; }
+@media (prefers-reduced-motion: reduce) { .hero-bell { animation: none; } }

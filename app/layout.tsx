@@ -1,3 +1,9 @@
+// The site itself: Playfair Display, Inter, Noto Serif Devanagari and Cormorant Garamond.
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource/playfair-display/500.css";
+import "@fontsource/noto-serif-devanagari/400.css";
+import "@fontsource/noto-serif-devanagari/500.css";
+// Invitations.
 import "@fontsource/rozha-one/400.css";
 import "@fontsource/mukta/400.css";
 import "@fontsource/mukta/500.css";
@@ -59,14 +65,16 @@ import { BRAND } from "@/lib/brand";
 import { siteUrl } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
 
+const title = `${BRAND.name}: digital wedding invitations`;
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: `${BRAND.name}: digital wedding invitation maker`, template: `%s | ${BRAND.name}` },
+  title: { default: title, template: `%s | ${BRAND.name}` },
   applicationName: BRAND.name,
-  description: "Make a wedding invitation website, card and video in minutes. No design or coding needed.",
-  openGraph: { type: "website", siteName: BRAND.name, images: ["/og-default.jpg"] },
+  description: BRAND.description,
+  openGraph: { type: "website", siteName: BRAND.name, title, description: BRAND.description, images: [{ url: "/og-default.jpg", width: 1200, height: 630, alt: `${BRAND.name}. ${BRAND.tagline}` }] },
+  twitter: { card: "summary_large_image" },
 };
-export const viewport: Viewport = { themeColor: "#6b1230" };
+export const viewport: Viewport = { themeColor: BRAND.maroon };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -1,3 +1,4 @@
+import { plainCustom } from "./templates";
 import { z } from "zod";
 import type { SceneId } from "./art/scenes";
 import { SCENE_IDS } from "./designs";
@@ -223,7 +224,7 @@ export function emptyEvent(name = ""): WeddingEvent {
   };
 }
 
-export const plainCustom = (): InvitationData["custom"] => ({ hue: 0, lettering: "", frame: "", events: "", join: "", symbol: true, drawings: true, still: false });
+export { plainCustom };
 
 export function emptyInvitation(): InvitationData {
   const family = (): Family => ({ father: "", mother: "", members: [], photo: null });

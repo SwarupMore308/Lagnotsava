@@ -11,6 +11,7 @@
     "check": "npm run lint && npm run typecheck && npm run build"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.0",
     "@fontsource/abril-fatface": "^6.0.0",
     "@fontsource/allura": "^6.0.0",
     "@fontsource/amiri": "^6.0.0",
@@ -39,6 +40,7 @@
     "@fontsource/marcellus": "^5.3.1",
     "@fontsource/monoton": "^6.0.0",
     "@fontsource/mukta": "^5.3.1",
+    "@fontsource/noto-serif-devanagari": "^6.0.0",
     "@fontsource/pacifico": "^6.0.0",
     "@fontsource/parisienne": "^6.0.0",
     "@fontsource/philosopher": "^5.3.1",

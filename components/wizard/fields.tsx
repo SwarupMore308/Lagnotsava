@@ -85,7 +85,7 @@ export function PhotoField({ name, label }: { name: PhotoPath; label: string }) 
     <div className="field">
       <Label label={label} optional />
       <div className="mt-1 flex items-center gap-4">
-        <div className="grid h-24 w-20 shrink-0 place-items-center overflow-hidden rounded bg-blush text-maroon">
+        <div className="grid h-24 w-20 shrink-0 place-items-center overflow-hidden rounded-lg bg-blush text-maroon">
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={thumbUrl(photo)} alt="" className="h-full w-full object-cover" />

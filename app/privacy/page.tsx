@@ -1,4 +1,5 @@
-import { Brand } from "@/components/Brand";
+import { Footer } from "@/components/site/Footer";
+import { Header } from "@/components/site/Header";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Privacy" };
@@ -16,16 +17,21 @@ const SECTIONS: [string, React.ReactNode][] = [
 export default function Privacy() {
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   return (
-    <main className="mx-auto max-w-2xl px-5 py-14 [&_a]:text-maroon [&_a]:underline [&_a]:underline-offset-4">
-      <Brand className="text-2xl text-maroon no-underline!" />
-      <h1 className="mt-6 font-display text-4xl text-maroon">Privacy</h1>
-      {SECTIONS.map(([title, body]) => (
-        <section key={title} className="mt-8">
-          <h2 className="text-xl font-semibold">{title}</h2>
-          <p className="mt-1">{body}</p>
-        </section>
-      ))}
-      {email && <section className="mt-8"><h2 className="text-xl font-semibold">Contact</h2><p className="mt-1"><a href={`mailto:${email}`}>{email}</a></p></section>}
-    </main>
+    <>
+      <Header />
+      <main className="wrap grid gap-x-16 pt-12 pb-24 sm:pt-16 lg:grid-cols-[1fr_2fr] [&_a]:text-maroon [&_a]:underline [&_a]:underline-offset-4">
+        <div><h1 className="title">Privacy</h1><p className="lead mt-4">What we keep, who sees it, and how to remove it.</p></div>
+        <div className="max-w-2xl">
+          {SECTIONS.map(([title, body]) => (
+            <section key={title} className="border-b border-line py-7 first:pt-10 lg:first:pt-2">
+              <h2 className="font-display text-xl font-medium text-maroon">{title}</h2>
+              <p className="mt-2">{body}</p>
+            </section>
+          ))}
+          {email && <section className="py-7"><h2 className="font-display text-xl font-medium text-maroon">Contact</h2><p className="mt-2"><a href={`mailto:${email}`}>{email}</a></p></section>}
+        </div>
+      </main>
+      <Footer />
+    </>
   );
 }

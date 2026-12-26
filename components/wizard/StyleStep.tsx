@@ -16,8 +16,7 @@ import { Bar, Text } from "./fields";
 import { usePreviewDialog } from "./Preview";
 
 type Song = { videoId: string; title: string; channel: string };
-const h2 = "font-display text-2xl text-maroon";
-const optionClass = (on: boolean) => `min-h-11 rounded border px-4 py-2 text-left ${on ? "border-maroon bg-maroon text-ivory" : "border-blush-deep bg-white hover:border-maroon"}`;
+const h2 = "subtitle";
 
 export function StyleStep() {
   const { control, setValue, register } = useFormContext<Form>();
@@ -32,26 +31,26 @@ export function StyleStep() {
         <h2 className={h2}>Opening scene</h2>
         <p className="hint mt-1">What guests see first. They tap to open it, and the music starts at that moment.</p>
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Opening scene">
-          {OPENINGS.map((o) => <button key={o.id} type="button" className={optionClass(data.opening === o.id)} aria-pressed={data.opening === o.id} onClick={() => set("opening", o.id)}>{o.label}</button>)}
+          {OPENINGS.map((o) => <button key={o.id} type="button" className="chip" aria-pressed={data.opening === o.id} onClick={() => set("opening", o.id)}>{o.label}</button>)}
         </div>
       </section>
       <section>
         <h2 className={h2}>In the air</h2>
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Falling effect">
-          {EFFECTS.map((o) => <button key={o.id} type="button" className={optionClass(data.effect === o.id)} aria-pressed={data.effect === o.id} onClick={() => set("effect", o.id)}>{o.label}</button>)}
+          {EFFECTS.map((o) => <button key={o.id} type="button" className="chip" aria-pressed={data.effect === o.id} onClick={() => set("effect", o.id)}>{o.label}</button>)}
         </div>
       </section>
       <section>
         <h2 className={h2}>Auto scroll</h2>
         <p className="hint mt-1">After a guest opens the invitation, it glides down by itself. It stops the moment they touch the page, and a button starts it again.</p>
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Auto scroll">
-          {AUTO_SCROLL.map((o) => <button key={o.id} type="button" className={optionClass(data.autoScroll === o.id)} aria-pressed={data.autoScroll === o.id} onClick={() => set("autoScroll", o.id)}>{o.label}</button>)}
+          {AUTO_SCROLL.map((o) => <button key={o.id} type="button" className="chip" aria-pressed={data.autoScroll === o.id} onClick={() => set("autoScroll", o.id)}>{o.label}</button>)}
         </div>
       </section>
       <section>
         <h2 className={h2}>How sections appear</h2>
         <div className="mt-4 grid gap-2 sm:grid-cols-3" role="group" aria-label="Motion style">
-          {MOTIONS.map((o) => <button key={o.id} type="button" className={optionClass(data.motion === o.id)} aria-pressed={data.motion === o.id} onClick={() => set("motion", o.id)}><span className="block font-semibold">{o.label}</span>{o.hint}</button>)}
+          {MOTIONS.map((o) => <button key={o.id} type="button" className="chip" aria-pressed={data.motion === o.id} onClick={() => set("motion", o.id)}><span className="block font-semibold">{o.label}</span>{o.hint}</button>)}
         </div>
         <button type="button" className="btn btn-main mt-5" onClick={() => show(data)}><Play size={18} aria-hidden="true" /> Play the opening</button>
       </section>
@@ -59,11 +58,11 @@ export function StyleStep() {
         <h2 className={h2}>Language and blessing</h2>
         <div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Language of headings">
-            {LANGUAGES.map((o) => <button key={o.id} type="button" className={optionClass(data.language === o.id)} aria-pressed={data.language === o.id} onClick={() => set("language", o.id)}>{o.label}</button>)}
+            {LANGUAGES.map((o) => <button key={o.id} type="button" className="chip" aria-pressed={data.language === o.id} onClick={() => set("language", o.id)}>{o.label}</button>)}
           </div>
           <p className="hint mt-2">Changes headings, dates and buttons. Names and messages stay exactly as you typed them.</p>
         </div>
-        <label className="flex items-center gap-3"><input type="checkbox" className="h-5 w-5 accent-maroon" {...register("showBlessing")} /> Show a blessing above our names</label>
+        <label className="flex items-center gap-3"><input type="checkbox" className="h-5 w-5" {...register("showBlessing")} /> Show a blessing above our names</label>
         {data.showBlessing && <Text name="blessing" label="Blessing" optional maxLength={80} placeholder={TEMPLATES[data.template].blessing || "॥ श्री गजानन प्रसन्न ॥"} hint={TEMPLATES[data.template].blessing ? "Leave blank to use the one shown." : "This design has none of its own, so nothing shows until you write one."} className="max-w-md" />}
       </section>
       {dialog}
@@ -87,7 +86,7 @@ function MusicPicker({ music }: { music: InvitationData["music"] }) {
     <section>
       <h2 className={h2}>Music</h2>
       <div className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4" role="group" aria-label="Kind of music">
-        {KINDS.map((k) => <button key={k.id} type="button" className={optionClass(music.kind === k.id)} aria-pressed={music.kind === k.id} onClick={() => patch({ kind: k.id, start: 0 })}><span className="block font-semibold">{k.label}</span>{k.hint}</button>)}
+        {KINDS.map((k) => <button key={k.id} type="button" className="chip" aria-pressed={music.kind === k.id} onClick={() => patch({ kind: k.id, start: 0 })}><span className="block font-semibold">{k.label}</span>{k.hint}</button>)}
       </div>
       <div className="mt-6">
         {music.kind === "original" && <Tunes value={music.tune} onPick={(tune) => patch({ tune })} />}
@@ -115,7 +114,7 @@ function Tunes({ value, onPick }: { value: TuneId; onPick: (t: TuneId) => void }
   return (
     <ul className="grid gap-2 sm:grid-cols-2">
       {TUNES.map((t) => (
-        <li key={t.id} className={`flex items-center gap-3 rounded border bg-white p-2 ${value === t.id ? "border-maroon ring-1 ring-maroon" : "border-blush-deep"}`}>
+        <li key={t.id} className={`flex items-center gap-3 rounded-lg border bg-white p-2 ${value === t.id ? "border-maroon ring-1 ring-maroon" : "border-line"}`}>
           <button type="button" className="icon-btn shrink-0 bg-blush text-maroon" onClick={() => toggle(t.id)} aria-label={`${playing === t.id ? "Stop" : "Play"} ${t.label}`}>{playing === t.id ? <Pause size={18} /> : <Play size={18} />}</button>
           <span className="min-w-0 flex-1"><strong className="font-semibold">{t.label}</strong><br /><span className="hint">{t.region}</span></span>
           <button type="button" className={`btn ${value === t.id ? "btn-main" : ""}`} aria-pressed={value === t.id} onClick={() => onPick(t.id)}>{value === t.id ? "Chosen" : "Choose"}<span className="sr-only"> {t.label}</span></button>
@@ -163,12 +162,12 @@ function Songs({ music, onOwn, onPick }: { music: InvitationData["music"]; onOwn
 
   return (
     <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded bg-blush p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-blush p-4">
         <p className="max-w-xl"><strong className="font-semibold">Don&apos;t want the YouTube window?</strong> YouTube doesn&apos;t let other sites play or copy a song without it. If you have the song as a file and permission to use it, add the file instead: it plays with no window, and goes into your video too.</p>
         <button type="button" className="btn bg-white" onClick={onOwn}><Upload size={18} aria-hidden="true" /> Use a song file</button>
       </div>
       {music.videoId && (
-        <div className="rounded border border-maroon bg-white p-3">
+        <div className="rounded-lg border border-maroon bg-white p-3">
           <p className="mb-2 font-semibold">{music.title || "Your song"}</p>
           <iframe key={music.videoId} src={`https://www.youtube.com/embed/${music.videoId}?rel=0&playsinline=1`} title={music.title || "Your song"} className="aspect-video w-full max-w-md" allow="encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
           <p className="hint mt-2">Press play to check it. If it says the video is unavailable, its owner blocks other sites: pick another upload of the same song.</p>
@@ -185,11 +184,11 @@ function Songs({ music, onOwn, onPick }: { music: InvitationData["music"]; onOwn
           {state?.busy && <p className="hint mt-3">Searching</p>}
           {state?.error && <p className="err">{state.error}</p>}
           {state?.off && (
-            <p className="mt-3 rounded bg-blush p-4">Search inside the app is off right now. <a className="font-semibold text-maroon underline underline-offset-4" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(asked)}`} target="_blank" rel="noopener">Find “{asked}” on YouTube <ExternalLink size={15} className="inline" aria-hidden="true" /></a>, copy the link, and paste it below.</p>
+            <p className="mt-3 rounded-lg bg-blush p-4">Search inside the app is off right now. <a className="text-link font-semibold" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(asked)}`} target="_blank" rel="noopener">Find “{asked}” on YouTube <ExternalLink size={15} className="inline" aria-hidden="true" /></a>, copy the link, and paste it below.</p>
           )}
           {state && !state.busy && !state.off && !state.error && state.songs.length === 0 && <p className="hint mt-3">Nothing found. Try the film name, or fewer words.</p>}
           {!!state?.songs.length && (
-            <ul className="mt-3 divide-y divide-blush-deep rounded border border-blush-deep bg-white">
+            <ul className="mt-3 divide-y divide-line panel">
               {state.songs.map((s) => (
                 <li key={s.videoId} className="flex items-center gap-3 p-2.5">
                   <span className="min-w-0 flex-1"><span className="line-clamp-2 font-semibold">{s.title}</span><span className="hint">{s.channel} on YouTube</span></span>
@@ -208,7 +207,7 @@ function Songs({ music, onOwn, onPick }: { music: InvitationData["music"]; onOwn
           {group === "reels" && <p className="hint pb-2.5">List updated {UPDATED}</p>}
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          {current.songs.map(([title, from]) => <button key={title} type="button" className="rounded border border-blush-deep bg-white px-3 py-1.5 text-left hover:border-maroon" onClick={() => search(`${title} ${from}`)}><span className="font-semibold">{title}</span> <span className="hint">{from}</span></button>)}
+          {current.songs.map(([title, from]) => <button key={title} type="button" className="panel px-3 py-1.5 text-left hover:border-maroon" onClick={() => search(`${title} ${from}`)}><span className="font-semibold">{title}</span> <span className="hint">{from}</span></button>)}
         </div>
       </div>
       <div className="field"><span aria-hidden="true">Or paste a YouTube link</span>
@@ -249,13 +248,13 @@ function OwnFile({ path, title, start, onStart, onDone }: { path: string; title:
         {length > 12 && (
           <div className="mt-3 max-w-md">
             <label className="block"><span className="font-semibold">Start the song at {clock(start)}</span>
-              <input type="range" min={0} max={Math.floor(length - 10)} value={Math.min(start, Math.floor(length - 10))} onChange={(e) => onStart(+e.target.value)} className="mt-1 h-8 w-full accent-maroon" /></label>
+              <input type="range" min={0} max={Math.floor(length - 10)} value={Math.min(start, Math.floor(length - 10))} onChange={(e) => onStart(+e.target.value)} className="mt-1 h-8 w-full" /></label>
             <button type="button" className="btn" onClick={() => { const a = audio.current; if (a) { a.currentTime = start; a.play().catch(() => {}); } }}><Play size={18} aria-hidden="true" /> Hear it from there</button>
             <p className="hint mt-2">Skip a slow intro and open straight on the chorus.</p>
           </div>
         )}
       </div>}
-      <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-maroon" checked={rights} onChange={(e) => setRights(e.target.checked)} /><span>I made this recording, or I have permission to use it on a public page. A film song downloaded from the internet doesn&apos;t count.</span></label>
+      <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={rights} onChange={(e) => setRights(e.target.checked)} /><span>I made this recording, or I have permission to use it on a public page. A film song downloaded from the internet doesn&apos;t count.</span></label>
       {progress !== null ? <Bar value={progress} label="Uploading song" /> : <button type="button" className="btn justify-self-start" disabled={!rights} onClick={() => input.current?.click()}><Upload size={18} aria-hidden="true" /> {path ? "Change song" : "Choose song"}</button>}
       <p className="hint">Up to 8 MB. A singer in the family, a live shehnai recording or a licensed track all work well.</p>
       {error && <p className="err" role="alert">{error}</p>}

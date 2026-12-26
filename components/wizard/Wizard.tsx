@@ -1,9 +1,11 @@
 "use client";
 
-import { Brand } from "@/components/Brand";
+import { Bar } from "@/components/site/Bar";
 import { api, ApiError, clearLocalDraft, findKey, loadLocalDraft, manageUrl, rememberKey, saveLocalDraft, uploadFile, type Session } from "@/lib/client";
 import { canvasBlob, renderCard } from "@/lib/render/canvas";
 import { draftSchema, emptyInvitation, publishSchema, upgrade, type InvitationData } from "@/lib/schema";
+import { applyStart } from "@/lib/start";
+import { takeStart } from "@/lib/start-note";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
 import Link from "next/link";
@@ -15,19 +17,29 @@ import { StyleStep } from "./StyleStep";
 import { CoupleStep, DesignStep, DetailsStep, EventsStep, FamilyStep, PreviewStep } from "./steps";
 
 const STEPS = [
-  { key: "couple", short: "Couple", title: "Who's getting married?", body: CoupleStep },
-  { key: "family", short: "Family", title: "The two families", body: FamilyStep },
-  { key: "events", short: "Events", title: "Wedding events", body: EventsStep },
-  { key: "details", short: "Details", title: "When and where", body: DetailsStep },
-  { key: "gallery", short: "Photos", title: "Your photos", body: GalleryStep },
-  { key: "template", short: "Design", title: "Choose a design", body: DesignStep },
-  { key: "music", short: "Music", title: "Music and movement", body: StyleStep },
-  { key: null, short: "Preview", title: "Here's your invitation", body: PreviewStep },
+  { key: "couple", short: "Couple", title: "Who's getting married?", note: "Start with your names. Everything else can wait.", body: CoupleStep },
+  { key: "family", short: "Family", title: "The two families", note: "Add as many or as few people as you like.", body: FamilyStep },
+  { key: "events", short: "Events", title: "Wedding events", note: "Guests see these in date order, each with its own directions.", body: EventsStep },
+  { key: "details", short: "Details", title: "When and where", note: "The main ceremony. This is the date on your card and countdown.", body: DetailsStep },
+  { key: "gallery", short: "Photos", title: "Your photos", note: "Optional, and you can come back to it.", body: GalleryStep },
+  { key: "template", short: "Design", title: "Choose a design", note: "Choose one, then make it yours.", body: DesignStep },
+  { key: "music", short: "Music", title: "Music and movement", note: "Set the mood for the moment your guests open it.", body: StyleStep },
+  { key: null, short: "Preview", title: "Here's your invitation", note: "Scroll through it as your guests will. You can still change anything.", body: PreviewStep },
 ] as const;
 
 type Loaded = { data: InvitationData; session: Session | null; step: number; editing: boolean; lost?: string };
 
+/** Adds the design and names picked on the public pages, and keeps them in the local draft. */
 async function load(): Promise<Loaded> {
+  const found = await find();
+  const start = found.editing ? null : takeStart();
+  if (!start) return found;
+  const data = applyStart(found.data, start);
+  saveLocalDraft({ session: found.session, data, step: found.step });
+  return { ...found, data };
+}
+
+async function find(): Promise<Loaded> {
   const id = new URLSearchParams(window.location.search).get("id");
   if (id) {
     const token = findKey(id);
@@ -61,7 +73,7 @@ export function Wizard() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState("");
   useEffect(() => { load().then(setLoaded, (e: Error) => setError(e.message)); }, []);
-  if (error) return <Shell><p className="mx-auto max-w-lg p-10 text-center" role="alert">{error}</p></Shell>;
+  if (error) return <Shell><p className="mx-auto max-w-lg p-12 text-center text-lg" role="alert">{error}</p></Shell>;
   if (!loaded) return <Shell><p className="p-10 text-center text-soft">Opening your invitation</p></Shell>;
   return <Editor key={loaded.session?.id ?? "new"} {...loaded} />;
 }
@@ -69,12 +81,7 @@ export function Wizard() {
 function Shell({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
     <div className="min-h-svh bg-ivory">
-      <header className="bg-maroon text-ivory">
-        <div className="mx-auto flex min-h-14 max-w-5xl flex-wrap items-center justify-between gap-x-4 px-4 py-2">
-          <Brand />
-          {right}
-        </div>
-      </header>
+      <Bar>{right}</Bar>
       {children}
     </div>
   );
@@ -215,7 +222,7 @@ function Editor({ data, session: initialSession, step: initialStep, editing, los
   };
 
   const context = useMemo(() => ({ ensureSession, goTo, trackUpload: (d: 1 | -1) => setUploads((n) => n + d) }), [ensureSession, goTo]);
-  const { title, body: Body } = STEPS[step];
+  const { title, note, body: Body } = STEPS[step];
   const last = step === STEPS.length - 1;
 
   return (
@@ -224,16 +231,16 @@ function Editor({ data, session: initialSession, step: initialStep, editing, los
         <Shell right={
           <div className="flex items-center gap-4">
             <span role="status" aria-live="polite">{{ idle: "", saving: "Saving", saved: "Saved", local: editing ? "Not saved yet" : "Saved on this device only" }[status]}</span>
-            {editing ? <Link href={`/manage/${initialSession?.id}`} className="underline underline-offset-4">Back to sharing</Link>
-              : <button type="button" className="underline underline-offset-4" onClick={startOver}>Start over</button>}
+            {editing ? <Link href={`/manage/${initialSession?.id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">Back to sharing</Link>
+              : <button type="button" className="inline-flex min-h-11 items-center underline underline-offset-4" onClick={startOver}>Start over</button>}
           </div>
         }>
-          <nav aria-label="Steps" className="sticky top-0 z-10 border-b border-blush-deep bg-ivory">
+          <nav aria-label="Steps" className="sticky top-0 z-10 border-b border-line bg-ivory">
             <ol className="mx-auto flex max-w-5xl justify-between px-2 sm:px-4">
               {STEPS.map((s, i) => (
                 <li key={s.short} className="flex-1">
-                  <button type="button" onClick={() => goTo(i)} aria-current={i === step ? "step" : undefined} className={`flex w-full flex-col items-center gap-1 border-b-3 py-2.5 sm:flex-row sm:justify-center sm:gap-2 ${i === step ? "border-maroon text-maroon" : "border-transparent text-soft hover:text-maroon"}`}>
-                    <span className={`grid h-7 w-7 place-items-center rounded-full text-sm font-semibold ${i === step ? "bg-maroon text-ivory" : "bg-blush text-maroon"}`}>{i < step ? <Check size={15} aria-hidden="true" /> : i + 1}</span>
+                  <button type="button" onClick={() => goTo(i)} aria-current={i === step ? "step" : undefined} className={`flex w-full flex-col items-center gap-1 border-b-3 py-2.5 sm:flex-row sm:justify-center sm:gap-2 ${i === step ? "border-gold text-maroon" : "border-transparent text-soft hover:text-maroon"}`}>
+                    <span className={`grid h-7 w-7 place-items-center rounded-full text-sm font-semibold ${i === step ? "bg-maroon text-ivory" : i < step ? "bg-blush-deep text-maroon" : "border border-gold text-gold-ink"}`}>{i < step ? <Check size={15} aria-hidden="true" /> : i + 1}</span>
                     <span className={i === step ? "text-sm font-semibold sm:text-base" : "sr-only text-base md:not-sr-only"}>{s.short}</span>
                   </button>
                 </li>
@@ -241,13 +248,14 @@ function Editor({ data, session: initialSession, step: initialStep, editing, los
             </ol>
           </nav>
           <form onSubmit={(e) => { e.preventDefault(); if (!last) next(); }} noValidate>
-            <main className="mx-auto max-w-4xl px-4 pt-10 pb-36">
-              <h1 ref={heading} tabIndex={-1} className="mb-8 font-display text-4xl text-maroon outline-none">{title}</h1>
+            <main className="mx-auto max-w-5xl px-5 pt-10 pb-36">
+              <h1 ref={heading} tabIndex={-1} className="title outline-none">{title}</h1>
+              <p className="lead mt-2 mb-9">{note}</p>
               <Body />
             </main>
-            <div className="fixed inset-x-0 bottom-0 z-20 border-t border-blush-deep bg-ivory">
+            <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ivory">
               {error && <p className="err m-0 bg-blush px-4 py-2 text-center" role="alert">{error}</p>}
-              <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
+              <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-3">
                 <button type="button" className="btn" disabled={step === 0 || !!busy} onClick={() => { setError(""); goTo(step - 1); }}>Back</button>
                 {last
                   ? <button type="button" className="btn btn-main" onClick={generate} disabled={!!busy || uploads > 0}>{busy || (uploads > 0 ? "Waiting for uploads" : editing ? "Publish changes" : "Generate invitation")}</button>

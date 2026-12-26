@@ -1,8 +1,9 @@
 "use client";
 
 import { CardThumb } from "@/components/CardThumb";
-import { emptyEvent, emptyInvitation, plainCustom, MAX_EVENTS, MAX_MEMBERS, RELATIONS, type TemplateId } from "@/lib/schema";
-import { TEMPLATE_LIST, TEMPLATES, type Tag } from "@/lib/templates";
+import { emptyEvent, plainCustom, MAX_EVENTS, MAX_MEMBERS, RELATIONS, type TemplateId } from "@/lib/schema";
+import { withDesign } from "@/lib/start";
+import { TEMPLATE_LIST, type Tag } from "@/lib/templates";
 import { ArrowDown, ArrowUp, Check, Monitor, Plus, Smartphone, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
@@ -16,11 +17,11 @@ const two = "grid gap-5 sm:grid-cols-2";
 
 export function CoupleStep() {
   return (
-    <div className="grid gap-10">
-      <div className="grid gap-10 md:grid-cols-2">
+    <div className="grid gap-8">
+      <div className="grid gap-6 md:grid-cols-2">
         {(["groom", "bride"] as const).map((p) => (
-          <fieldset key={p} className="grid content-start gap-5">
-            <legend className="mb-4 font-display text-2xl text-maroon">{p === "groom" ? "Groom" : "Bride"}</legend>
+          <fieldset key={p} className="panel grid content-start gap-5 p-5 sm:p-7">
+            <legend className="sr-only">{p === "groom" ? "Groom" : "Bride"}</legend><p className="subtitle" aria-hidden="true">{p === "groom" ? "Groom" : "Bride"}</p>
             <Text name={`couple.${p}Name`} label="Full name" maxLength={80} autoComplete="off" />
             <Text name={`couple.${p}Nick`} label="Nickname" optional maxLength={40} hint="Used in the big title instead of the first name." />
             <PhotoField name={`couple.${p}Photo`} label={`${p === "groom" ? "Groom" : "Bride"}'s photo`} />
@@ -35,7 +36,7 @@ export function CoupleStep() {
 
 export function FamilyStep() {
   return (
-    <div className="grid gap-12 md:grid-cols-2">
+    <div className="grid gap-6 md:grid-cols-2">
       <Side side="groom" />
       <Side side="bride" />
     </div>
@@ -46,8 +47,8 @@ function Side({ side }: { side: "groom" | "bride" }) {
   const { fields, append, remove } = useFieldArray({ control, name: `family.${side}.members` });
   const who = side === "groom" ? "Groom" : "Bride";
   return (
-    <fieldset className="grid content-start gap-5">
-      <legend className="mb-4 font-display text-2xl text-maroon">{who}&apos;s family</legend>
+    <fieldset className="panel grid min-w-0 content-start gap-5 p-5 sm:p-7">
+      <legend className="sr-only">{who}&apos;s family</legend><p className="subtitle" aria-hidden="true">{who}&apos;s family</p>
       <Text name={`family.${side}.father`} label="Father's name" maxLength={80} placeholder="Shri Vikram Rathore" />
       <Text name={`family.${side}.mother`} label="Mother's name" maxLength={80} placeholder="Smt. Sunita Rathore" hint="Leave a name blank if you'd rather not include it." />
       <PhotoField name={`family.${side}.photo`} label={`${who}'s family photo`} />
@@ -55,7 +56,7 @@ function Side({ side }: { side: "groom" | "bride" }) {
         <p className="font-semibold">Grandparents, siblings and others <span className="hint font-normal">(optional)</span></p>
         <ul className="mt-2 grid gap-3">
           {fields.map((f, i) => (
-            <li key={f.id} className="grid grid-cols-[8.5rem_1fr_auto] items-start gap-2">
+            <li key={f.id} className="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)_auto] items-start gap-2">
               <select className="input" aria-label={`Relation ${i + 1}`} {...register(`family.${side}.members.${i}.relation`)}>{RELATIONS.map((r) => <option key={r}>{r}</option>)}</select>
               <div className="[&_.field>span:first-child]:sr-only"><Text name={`family.${side}.members.${i}.name`} label={`Name ${i + 1}`} placeholder="Name" maxLength={80} /></div>
               <button type="button" className="icon-btn mt-1.5" onClick={() => remove(i)} aria-label={`Remove family member ${i + 1}`}><Trash2 size={18} /></button>
@@ -94,9 +95,9 @@ export function EventsStep() {
         {fields.map((f, i) => {
           const name = live[i]?.name || `Event ${i + 1}`;
           return (
-            <li key={f.key} className="rounded border border-blush-deep bg-white p-5 sm:p-6">
+            <li key={f.key} className="panel p-5 sm:p-7">
               <div className="mb-4 flex items-center justify-between gap-2">
-                <h3 className="font-display text-2xl text-maroon">{name}</h3>
+                <h3 className="subtitle">{name}</h3>
                 <div className="flex shrink-0">
                   <button type="button" className="icon-btn" disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`Move ${name} up`}><ArrowUp size={18} /></button>
                   <button type="button" className="icon-btn" disabled={i === fields.length - 1} onClick={() => move(i, i + 1)} aria-label={`Move ${name} down`}><ArrowDown size={18} /></button>
@@ -177,22 +178,7 @@ export function DesignStep() {
   const { control, setValue } = useFormContext<Form>();
   const data = useWatch({ control }) as Form;
   const { dialog, show } = usePreviewDialog();
-  /** Brings the design's own scene, effect and tune along, unless the couple already changed them. */
-  const withStarts = (id: TemplateId): Form => {
-    const was = TEMPLATES[data.template].starts;
-    const now = TEMPLATES[id].starts;
-    const fresh = { ...emptyInvitation() };
-    const keep = <T,>(v: T, ...untouched: T[]) => !untouched.includes(v);
-    return {
-      ...data,
-      template: id,
-      // Another design starts as it was drawn; re-choosing the same one keeps the changes.
-      custom: id === data.template ? data.custom : plainCustom(),
-      opening: keep(data.opening, was.opening, fresh.opening) ? data.opening : now.opening,
-      effect: keep(data.effect, was.effect, fresh.effect) ? data.effect : now.effect,
-      music: { ...data.music, tune: keep(data.music.tune, was.tune, fresh.music.tune) ? data.music.tune : now.tune },
-    };
-  };
+  const withStarts = (id: TemplateId): Form => withDesign(data, id);
   const plain = plainCustom();
   const [tag, setTag] = useState<Tag | "all">("all");
   const list = TEMPLATE_LIST.filter((t) => tag === "all" || t.tags.includes(tag));
@@ -202,19 +188,19 @@ export function DesignStep() {
   };
   return (
     <>
-      <p className="mb-4"><a href="#designs" className="link inline-flex min-h-11 items-center underline">Browse all {TEMPLATE_LIST.length} designs</a></p>
+      <p className="mb-4"><a href="#designs" className="text-link inline-flex min-h-11 items-center">Browse all {TEMPLATE_LIST.length} designs</a></p>
       <Customise onPreview={() => show(data)} />
-      <h2 id="designs" className="mb-4 scroll-mt-32 font-display text-2xl text-maroon">All designs</h2>
+      <h2 id="designs" className="mb-4 scroll-mt-32 subtitle">All designs</h2>
       <TagFilter value={tag} onChange={setTag} />
       <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
         {list.map((t) => {
           const chosen = data.template === t.id;
           return (
             <li key={t.id} className="flex flex-col">
-              <button type="button" onClick={() => show(withStarts(t.id))} aria-label={`Preview ${t.name}`} className={`block overflow-hidden rounded border-2 bg-white p-1 ${chosen ? "border-maroon ring-2 ring-maroon" : "border-blush-deep hover:border-maroon"}`}>
+              <button type="button" onClick={() => show(withStarts(t.id))} aria-label={`Preview ${t.name}`} className={`block overflow-hidden rounded-lg border-2 ${chosen ? "border-maroon ring-2 ring-maroon ring-offset-2 ring-offset-ivory" : "border-line hover:border-maroon"}`}>
                 <CardThumb data={{ ...data, template: t.id, custom: chosen ? data.custom : plain }} w={360} h={640} label={`${t.name} card with your names`} className="w-full" />
               </button>
-              <h3 className="mt-2.5 font-display text-lg leading-tight text-maroon">{t.name}</h3>
+              <h3 className="mt-3 font-display text-lg leading-tight font-medium text-maroon">{t.name}</h3>
               <p className="hint leading-snug">{t.palette}</p>
               <div className="mt-2 flex flex-wrap gap-2 pt-0.5">
                 <button type="button" className={`btn px-3 ${chosen ? "btn-main" : ""}`} aria-pressed={chosen} onClick={() => choose(t.id)}>{chosen ? <><Check size={18} aria-hidden="true" /> Selected</> : "Select"}<span className="sr-only"> {t.name}</span></button>

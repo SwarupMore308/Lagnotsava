@@ -42,10 +42,10 @@ function Dialog({ job }: { job: Job }) {
     try { job.done(await cropImage(src.url, area.current, job.file.name)); } catch (e) { setError((e as Error).message); setBusy(false); }
   };
   return (
-    <dialog ref={ref} aria-labelledby="crop-title" onCancel={(e) => { e.preventDefault(); job.done(null); }} className="max-h-none w-[min(34rem,96vw)] max-w-none rounded bg-ivory p-0 backdrop:bg-black/65">
+    <dialog ref={ref} aria-labelledby="crop-title" onCancel={(e) => { e.preventDefault(); job.done(null); }} className="max-h-none w-[min(34rem,96vw)] max-w-none rounded-lg bg-ivory p-0 backdrop:bg-black/65">
       <div className="flex max-h-[96dvh] flex-col">
       <div className="flex items-center justify-between gap-3 px-4 pt-2">
-        <h2 id="crop-title" className="font-display text-2xl text-maroon">Crop photo{job.count && <span className="ml-2 font-sans text-base text-soft">{job.count}</span>}</h2>
+        <h2 id="crop-title" className="subtitle">Crop photo{job.count && <span className="ml-2 font-sans text-base text-soft">{job.count}</span>}</h2>
         <button type="button" className="icon-btn" onClick={() => job.done(null)} aria-label="Cancel this photo"><X /></button>
       </div>
       <p className="hint px-4">{job.note ?? "Drag to move it. Pinch, scroll or use the slider to zoom."}</p>
@@ -56,11 +56,11 @@ function Dialog({ job }: { job: Job }) {
         {error && <p className="err" role="alert">{error}</p>}
         <div className="flex flex-wrap gap-2" role="group" aria-label="Shape">
           {[...Object.values(SHAPES), { id: "original", label: "Original" }].map((s) => (
-            <button key={s.id} type="button" aria-pressed={shape === s.id} onClick={() => setShape(s.id)} className={`min-h-10 rounded border px-2.5 ${shape === s.id ? "border-maroon bg-maroon text-ivory" : "border-blush-deep bg-white hover:border-maroon"}`}>{s.label}</button>
+            <button key={s.id} type="button" aria-pressed={shape === s.id} onClick={() => setShape(s.id)} className="chip px-3">{s.label}</button>
           ))}
         </div>
         <div className="flex items-center gap-3">
-          <label className="flex flex-1 items-center gap-3"><span>Zoom</span><input type="range" min={1} max={5} step={0.02} value={zoom} onChange={(e) => setZoom(+e.target.value)} className="h-8 w-full accent-maroon" /></label>
+          <label className="flex flex-1 items-center gap-3"><span>Zoom</span><input type="range" min={1} max={5} step={0.02} value={zoom} onChange={(e) => setZoom(+e.target.value)} className="h-8 w-full" /></label>
           <button type="button" className="btn" onClick={() => setTurns((t) => (t + 1) % 4)}><RotateCw size={18} aria-hidden="true" /> Rotate</button>
         </div>
         <div className="flex flex-wrap gap-2">
